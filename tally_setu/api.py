@@ -51,7 +51,7 @@ def create_voucher(
 	pe.paid_to = party_account if payment_type == "Pay" else bank_account
 	pe.paid_amount = flt(amount)
 	pe.received_amount = flt(amount)
-	pe.reference_no = reference_no or "Quick Entry"
+	pe.reference_no = reference_no or "Tally Setu"
 	pe.reference_date = posting_date or nowdate()
 	pe.remarks = remarks
 

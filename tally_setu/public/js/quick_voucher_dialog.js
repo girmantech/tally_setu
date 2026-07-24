@@ -8,7 +8,7 @@ export class QuickVoucherDialog {
 
 	make_dialog() {
 		// NOTE: labels reflect the temporary Alt+P / Alt+R test bindings —
-		// update alongside quick_entry.bundle.js if you switch back to F5/F6.
+		// update alongside tally_setu.bundle.js if you switch back to F5/F6.
 		const title =
 			this.payment_type === "Receive"
 				? __("Quick Receipt (Alt+R)")
@@ -100,7 +100,7 @@ export class QuickVoucherDialog {
 
 		this.dialog.disable_primary_action();
 		frappe.call({
-			method: "quick_entry.api.create_voucher",
+			method: "tally_setu.api.create_voucher",
 			args: {
 				payment_type: this.payment_type,
 				party_type: values.party_type,

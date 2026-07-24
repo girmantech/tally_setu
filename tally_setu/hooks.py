@@ -1,5 +1,5 @@
-app_name = "quick_entry"
-app_title = "Quick Entry"
+app_name = "tally_setu"
+app_title = "Tally Setu"
 app_publisher = "Girish Budhwani"
 app_description = "Tally-style keyboard voucher entry for ERPNext"
 app_email = "girishiitj@gmail.com"
@@ -26,7 +26,7 @@ app_license = "mit"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/quick_entry/css/quick_entry.css"
-app_include_js = ["quick_entry.bundle.js"]
+app_include_js = ["tally_setu.bundle.js"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/quick_entry/css/quick_entry.css"
