@@ -26,7 +26,7 @@ app_license = "mit"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/quick_entry/css/quick_entry.css"
-# app_include_js = "/assets/quick_entry/js/quick_entry.js"
+app_include_js = ["quick_entry.bundle.js"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/quick_entry/css/quick_entry.css"
