@@ -5,34 +5,57 @@ speed on Tally's F-key shortcuts and don't want to lose it after migrating.
 
 ### What it does
 
-Adds global keyboard shortcuts to the ERPNext Desk that open a minimal,
-single-screen voucher entry dialog — no navigating to a list, clicking New, or
-leaving the keyboard. After each entry, the dialog clears itself and stays open,
-ready for the next voucher, instead of dropping you back at a list view.
+Three pieces working together to make ERPNext feel familiar to accountants coming
+from Tally, scoped to Accounting + Selling + Item (no Inventory/Manufacturing):
 
-Currently supported vouchers:
+**1. Quick voucher entry.** Global keyboard shortcuts open a minimal, single-screen
+voucher dialog — no navigating to a list, clicking New, or leaving the keyboard.
+After each entry, the dialog clears itself and stays open, ready for the next
+voucher, instead of dropping you back at a list view.
 
-| Shortcut | Voucher | Party Type defaults to |
+**2. The "Tally Setu" Workspace.** A Gateway-of-Tally-style home screen (Desk
+sidebar → Tally Setu) grouping the ledgers and vouchers you used daily in Tally,
+with a reference table of every shortcut and what it mapped to in Tally, plus an
+embedded onboarding checklist ("Tally Setu Onboarding") walking through Create a
+Ledger → Create a Stock Item → Sales/Purchase/Payment/Journal Voucher → Day Book,
+each step explaining the ERPNext equivalent.
+
+**3. Inline field help text.** ~18 curated fields on Customer, Supplier, Item,
+Quotation, Sales Order, Sales Invoice, Purchase Order, Purchase Invoice, Payment
+Entry, and Journal Entry carry a short "In Tally, this was called X" description,
+via Property Setters — ERPNext's own doctype files are never touched.
+
+Currently supported shortcuts:
+
+| Shortcut | Opens | In Tally, this was |
 |---|---|---|
-| `Alt+O` | Payment | Supplier |
-| `Alt+I` | Receipt | Customer |
+| `Alt+O` | Quick Payment | `F5` |
+| `Alt+I` | Quick Receipt | `F6` |
+| `Alt+D` | Day Book (today's General Ledger) | `Alt+F2` |
+| `Shift+/` (`?`) | Full keyboard shortcut list (built into Frappe) | — |
 
-These are temporary bindings, chosen for reliable cross-platform testing (no Fn-key
-fuss on Mac); the intent is to move to Tally-authentic `F5`/`F6` once F-key handling
-is confirmed across browsers — see the comments in
+These use `Option+letter` rather than F-keys — chosen for reliable cross-platform
+testing (no Fn-key fuss on Mac); the intent is to move to Tally-authentic F-keys
+once that's confirmed reliable across browsers — see the comments in
 `tally_setu/public/js/tally_setu.bundle.js`.
 
-Each voucher creates and submits a real ERPNext Payment Entry via a whitelisted
+Payment/Receipt create and submit a real ERPNext Payment Entry via a whitelisted
 `create_voucher` API, reusing ERPNext's own account-resolution helpers
 (`get_party_account`, `get_bank_cash_account`) so behavior stays in sync with core
 ERPNext instead of being re-derived.
 
 ### Roadmap
 
-- Remaining Tally voucher types in their original F-key order: Journal (F7),
-  Contra (F4), Sales (F8), Purchase (F9)
-- A Tally-style "Gateway" home Workspace
-- In-place voucher-type switching without closing the dialog
+- Remaining Tally voucher types in their original F-key order — Journal, Contra,
+  Sales, Purchase — as both new shortcuts and in-place switching inside the
+  existing quick-voucher dialog (press a different shortcut while it's open to
+  re-render as that voucher type, instead of closing and reopening)
+- A quick party ledger/statement lookup shortcut (running balance + recent
+  transactions, without navigating the full Accounts Receivable report)
+- A Company switcher shortcut (Tally's `F3`) — ERPNext has no equivalent
+  mechanism today, so this means new functionality, not just a new shortcut
+- PageUp/PageDown to step through recent vouchers of the same type inside the
+  dialog (stretch goal)
 
 ### Requirements
 

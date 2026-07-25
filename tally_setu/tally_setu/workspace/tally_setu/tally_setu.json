@@ -1,7 +1,7 @@
 {
  "app": "tally_setu",
  "charts": [],
- "content": "[{\"id\": \"pnOrxpEmzv\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Tally Setu</b></span>\", \"col\": 12}}, {\"id\": \"hRvzymvcPT\", \"type\": \"paragraph\", \"data\": {\"text\": \"This groups the ledgers and vouchers you used daily in Tally, with their ERPNext equivalents. New here? Work through the checklist below.\", \"col\": 12}}, {\"id\": \"eYyNyduJsg\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Tally Setu Onboarding\", \"col\": 12}}, {\"id\": \"ZHgpcIuWWR\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>Quick voucher entry:</b> press <b>Alt+O</b> anywhere in the Desk for a quick Payment (Tally's F5), or <b>Alt+I</b> for a quick Receipt (Tally's F6) \\u2014 no need to open a list and click New.\", \"col\": 12}}, {\"id\": \"lGMAQMxCgN\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Masters & Vouchers</b></span>\", \"col\": 12}}, {\"id\": \"YldFyhjohP\", \"type\": \"card\", \"data\": {\"card_name\": \"Masters (Ledgers & Stock Items)\", \"col\": 4}}, {\"id\": \"FAFkHWpKBg\", \"type\": \"card\", \"data\": {\"card_name\": \"Selling (Sales Vouchers)\", \"col\": 4}}, {\"id\": \"GgZJRCaIhf\", \"type\": \"card\", \"data\": {\"card_name\": \"Buying (Purchase Vouchers)\", \"col\": 4}}, {\"id\": \"MGgcdYJFsW\", \"type\": \"card\", \"data\": {\"card_name\": \"Accounting Vouchers\", \"col\": 4}}]",
+ "content": "[{\"id\": \"HQGFjhWmZY\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Tally Setu</b></span>\", \"col\": 12}}, {\"id\": \"HaaGIGIVKb\", \"type\": \"paragraph\", \"data\": {\"text\": \"This groups the ledgers and vouchers you used daily in Tally, with their ERPNext equivalents. New here? Work through the checklist below.\", \"col\": 12}}, {\"id\": \"RPWnfxOvth\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Tally Setu Onboarding\", \"col\": 12}}, {\"id\": \"cuPUeVoxhn\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Keyboard Shortcuts</b></span>\", \"col\": 12}}, {\"id\": \"opbrjMBxqs\", \"type\": \"paragraph\", \"data\": {\"text\": \"These work from anywhere in the Desk \\u2014 even while a field is focused elsewhere, just like Tally.\", \"col\": 12}}, {\"id\": \"NnzfETqyxG\", \"type\": \"paragraph\", \"data\": {\"text\": \"<table class='table table-bordered' style='max-width: 640px;'><thead><tr><th>Shortcut</th><th>Opens</th><th>In Tally, this was</th></tr></thead><tbody><tr><td><b>Alt+O</b></td><td>Payment</td><td class='text-muted'>Tally's F5</td></tr><tr><td><b>Alt+I</b></td><td>Receipt</td><td class='text-muted'>Tally's F6</td></tr><tr><td><b>Alt+D</b></td><td>Day Book</td><td class='text-muted'>Tally's Alt+F2</td></tr><tr><td><b>Alt+C</b></td><td>Contra <span class=\\\"text-muted\\\">(coming soon)</span></td><td class='text-muted'>Tally's F4</td></tr><tr><td><b>Alt+J</b></td><td>Journal <span class=\\\"text-muted\\\">(coming soon)</span></td><td class='text-muted'>Tally's F7</td></tr><tr><td><b>Alt+S</b></td><td>Sales <span class=\\\"text-muted\\\">(coming soon)</span></td><td class='text-muted'>Tally's F8</td></tr><tr><td><b>Alt+P</b></td><td>Purchase <span class=\\\"text-muted\\\">(coming soon)</span></td><td class='text-muted'>Tally's F9</td></tr></tbody></table>\", \"col\": 12}}, {\"id\": \"asdKJLJgaS\", \"type\": \"paragraph\", \"data\": {\"text\": \"Press <b>Shift+/</b> (i.e. <b>?</b>) anywhere to see the full list of Desk keyboard shortcuts, including these.\", \"col\": 12}}, {\"id\": \"DWUcpFirrn\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Day Book (General Ledger)\", \"col\": 4}}, {\"id\": \"auUGuphHxo\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Masters & Vouchers</b></span>\", \"col\": 12}}, {\"id\": \"nDbVwPGJiB\", \"type\": \"card\", \"data\": {\"card_name\": \"Masters (Ledgers & Stock Items)\", \"col\": 4}}, {\"id\": \"YcyrrfeXVG\", \"type\": \"card\", \"data\": {\"card_name\": \"Selling (Sales Vouchers)\", \"col\": 4}}, {\"id\": \"WBkDNHyaXG\", \"type\": \"card\", \"data\": {\"card_name\": \"Buying (Purchase Vouchers)\", \"col\": 4}}, {\"id\": \"FpHjuzxlPT\", \"type\": \"card\", \"data\": {\"card_name\": \"Accounting Vouchers\", \"col\": 4}}, {\"id\": \"WzRcoFGyWv\", \"type\": \"card\", \"data\": {\"card_name\": \"Day Book & Reports\", \"col\": 4}}]",
  "creation": "2026-07-25 19:50:10.709428",
  "custom_blocks": [],
  "docstatus": 0,
@@ -149,9 +149,29 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Day Book & Reports",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "General Ledger",
+   "link_count": 0,
+   "link_to": "General Ledger",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "GL Entry",
+   "type": "Link"
   }
  ],
- "modified": "2026-07-25 19:50:10.709428",
+ "modified": "2026-07-25 22:30:09.486412",
  "modified_by": "Administrator",
  "module": "Tally Setu",
  "name": "Tally Setu",
@@ -162,7 +182,16 @@
  "quick_lists": [],
  "roles": [],
  "sequence_id": 1.0,
- "shortcuts": [],
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "Day Book (General Ledger)",
+   "link_to": "General Ledger",
+   "report_ref_doctype": "GL Entry",
+   "type": "Report"
+  }
+ ],
  "title": "Tally Setu",
  "type": "Workspace"
 }

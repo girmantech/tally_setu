@@ -6,6 +6,7 @@ import { QuickVoucherDialog } from "./quick_voucher_dialog";
 // confirmed (that path also needs the key_map patch further down).
 const PAYMENT_SHORTCUT = "alt+o";
 const RECEIPT_SHORTCUT = "alt+i";
+const DAY_BOOK_SHORTCUT = "alt+d";
 
 // Only needed if/when switching back to "f5"/"f6": frappe.ui.keys.key_map
 // only maps keyCodes up to F5 (112-116) out of the box, so F6 needs adding.
@@ -33,5 +34,20 @@ frappe.ui.keys.add_shortcut({
 	description: __("Quick Receipt (Tally-style)"),
 	action: () => {
 		new QuickVoucherDialog("Receive");
+	},
+});
+
+frappe.ui.keys.add_shortcut({
+	shortcut: DAY_BOOK_SHORTCUT,
+	ignore_inputs: true,
+	condition: () => frappe.session.user !== "Guest",
+	description: __("Day Book (Tally-style) — today's General Ledger"),
+	action: () => {
+		const today = frappe.datetime.get_today();
+		frappe.set_route("query-report", "General Ledger", {
+			company: frappe.defaults.get_default("company"),
+			from_date: today,
+			to_date: today,
+		});
 	},
 });
