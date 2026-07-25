@@ -35,6 +35,8 @@ Currently supported shortcuts:
 | `Alt+I` | Quick Receipt | `F6` |
 | `Alt+C` | Quick Contra (cash/bank transfer) | `F4` |
 | `Alt+J` | Quick Journal | `F7` |
+| `Alt+S` | Quick Sales voucher (single item line) | `F8` |
+| `Alt+P` | Quick Purchase voucher (single item line) | `F9` |
 | `Alt+D` | Day Book (today's General Ledger) | `Alt+F2` |
 | `Shift+/` (`?`) | Full keyboard shortcut list (built into Frappe) | — |
 
@@ -51,12 +53,14 @@ Transfer"` with both sides resolved from Mode of Payment, no party. Journal crea
 a minimal two-line Journal Entry (`create_journal_voucher`) — one debit account,
 one credit account, one amount — with the Account fields filtered to exclude
 Receivable/Payable accounts, since a party-specific adjustment belongs on a
-Payment Entry instead.
+Payment Entry instead. Sales/Purchase create a single-line Sales/Purchase Invoice
+(`create_sales_voucher`/`create_purchase_voucher`) — just Item, Qty, and Rate.
+`update_stock` is deliberately left at its default (off): this app is scoped to
+Accounting/Selling/Item, not Inventory, so a quick voucher posts purely as an
+accounting document, no warehouse field needed and no stock movement triggered.
 
 ### Roadmap
 
-- Sales and Purchase quick vouchers — the biggest remaining piece, needs a new
-  item-line input (item, qty, rate) unlike every voucher type so far
 - A quick party ledger/statement lookup shortcut (running balance + recent
   transactions, without navigating the full Accounts Receivable report)
 - A Company switcher shortcut (Tally's `F3`) — ERPNext has no equivalent

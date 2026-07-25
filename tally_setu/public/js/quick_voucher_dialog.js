@@ -3,6 +3,8 @@ const KIND_LABEL = {
 	receive: __("Receipt"),
 	contra: __("Contra"),
 	journal: __("Journal"),
+	sales: __("Sales"),
+	purchase: __("Purchase"),
 };
 
 // NOTE: reflects the temporary Alt+<letter> test bindings — update alongside
@@ -12,6 +14,8 @@ const KIND_SHORTCUT = {
 	receive: "Alt+I",
 	contra: "Alt+C",
 	journal: "Alt+J",
+	sales: "Alt+S",
+	purchase: "Alt+P",
 };
 
 const KIND_FIRST_FIELD = {
@@ -19,6 +23,18 @@ const KIND_FIRST_FIELD = {
 	receive: "party",
 	contra: "mode_of_payment_from",
 	journal: "debit_account",
+	sales: "customer",
+	purchase: "supplier",
+};
+
+// Field that Enter-to-submit listens on — the last field a fast typist reaches.
+const KIND_SUBMIT_FIELD = {
+	pay: "amount",
+	receive: "amount",
+	contra: "amount",
+	journal: "amount",
+	sales: "rate",
+	purchase: "rate",
 };
 
 // Accounts eligible for a quick Journal line — a party-specific adjustment
@@ -141,26 +157,48 @@ export class QuickVoucherDialog {
 			];
 		}
 
-		// journal
+		if (this.kind === "journal") {
+			return [
+				{
+					fieldtype: "Link",
+					fieldname: "debit_account",
+					label: __("Debit Account"),
+					options: "Account",
+					reqd: 1,
+					get_query: NON_PARTY_ACCOUNT_QUERY,
+				},
+				{
+					fieldtype: "Link",
+					fieldname: "credit_account",
+					label: __("Credit Account"),
+					options: "Account",
+					reqd: 1,
+					get_query: NON_PARTY_ACCOUNT_QUERY,
+				},
+				{ fieldtype: "Column Break" },
+				{ fieldtype: "Currency", fieldname: "amount", label: __("Amount"), reqd: 1 },
+				...tail_fields,
+			];
+		}
+
+		// sales / purchase — single item line; posts as a plain accounting
+		// document (update_stock left off), so no warehouse field is needed.
+		const party_field =
+			this.kind === "sales"
+				? { fieldtype: "Link", fieldname: "customer", label: __("Customer"), options: "Customer", reqd: 1 }
+				: { fieldtype: "Link", fieldname: "supplier", label: __("Supplier"), options: "Supplier", reqd: 1 };
 		return [
+			party_field,
 			{
 				fieldtype: "Link",
-				fieldname: "debit_account",
-				label: __("Debit Account"),
-				options: "Account",
+				fieldname: "item_code",
+				label: __("Item"),
+				options: "Item",
 				reqd: 1,
-				get_query: NON_PARTY_ACCOUNT_QUERY,
-			},
-			{
-				fieldtype: "Link",
-				fieldname: "credit_account",
-				label: __("Credit Account"),
-				options: "Account",
-				reqd: 1,
-				get_query: NON_PARTY_ACCOUNT_QUERY,
 			},
 			{ fieldtype: "Column Break" },
-			{ fieldtype: "Currency", fieldname: "amount", label: __("Amount"), reqd: 1 },
+			{ fieldtype: "Float", fieldname: "qty", label: __("Qty"), reqd: 1, default: 1 },
+			{ fieldtype: "Currency", fieldname: "rate", label: __("Rate"), reqd: 1 },
 			...tail_fields,
 		];
 	}
@@ -174,9 +212,9 @@ export class QuickVoucherDialog {
 	}
 
 	bind_enter_to_submit() {
-		// Lets the accountant hit Enter after typing the amount instead of
+		// Lets the accountant hit Enter after the last field instead of
 		// reaching for the mouse — mirrors Tally staying fully on the keyboard.
-		this.dialog.get_field("amount").$input.on("keydown", (e) => {
+		this.dialog.get_field(KIND_SUBMIT_FIELD[this.kind]).$input.on("keydown", (e) => {
 			if (e.key === "Enter") {
 				e.preventDefault();
 				this.submit();
@@ -212,12 +250,34 @@ export class QuickVoucherDialog {
 				remarks: values.remarks,
 				posting_date: values.posting_date,
 			};
-		} else {
+		} else if (this.kind === "journal") {
 			method = "tally_setu.api.create_journal_voucher";
 			args = {
 				debit_account: values.debit_account,
 				credit_account: values.credit_account,
 				amount: values.amount,
+				reference_no: values.reference_no,
+				remarks: values.remarks,
+				posting_date: values.posting_date,
+			};
+		} else if (this.kind === "sales") {
+			method = "tally_setu.api.create_sales_voucher";
+			args = {
+				customer: values.customer,
+				item_code: values.item_code,
+				qty: values.qty,
+				rate: values.rate,
+				reference_no: values.reference_no,
+				remarks: values.remarks,
+				posting_date: values.posting_date,
+			};
+		} else {
+			method = "tally_setu.api.create_purchase_voucher";
+			args = {
+				supplier: values.supplier,
+				item_code: values.item_code,
+				qty: values.qty,
+				rate: values.rate,
 				reference_no: values.reference_no,
 				remarks: values.remarks,
 				posting_date: values.posting_date,

@@ -9,12 +9,16 @@ const RECEIPT_SHORTCUT = "alt+i";
 const DAY_BOOK_SHORTCUT = "alt+d";
 const CONTRA_SHORTCUT = "alt+c";
 const JOURNAL_SHORTCUT = "alt+j";
+const SALES_SHORTCUT = "alt+s";
+const PURCHASE_SHORTCUT = "alt+p";
 
 // Only needed if/when switching back to F-keys: frappe.ui.keys.key_map only
-// maps keyCodes up to F5 (112-116) out of the box, so F6/F7 need adding.
+// maps keyCodes up to F5 (112-116) out of the box, so F6-F9 need adding.
 // get_key() reads this map live on every keypress, so it's safe to set here.
 frappe.ui.keys.key_map[117] = "f6";
 frappe.ui.keys.key_map[118] = "f7";
+frappe.ui.keys.key_map[119] = "f8";
+frappe.ui.keys.key_map[120] = "f9";
 
 function can_create(doctype) {
 	return () => frappe.session.user !== "Guest" && frappe.model.can_create(doctype);
@@ -63,6 +67,22 @@ frappe.ui.keys.add_shortcut({
 	condition: can_create("Journal Entry"),
 	description: __("Quick Journal (Tally-style)"),
 	action: () => open_or_switch_voucher("journal"),
+});
+
+frappe.ui.keys.add_shortcut({
+	shortcut: SALES_SHORTCUT,
+	ignore_inputs: true,
+	condition: can_create("Sales Invoice"),
+	description: __("Quick Sales voucher (Tally-style)"),
+	action: () => open_or_switch_voucher("sales"),
+});
+
+frappe.ui.keys.add_shortcut({
+	shortcut: PURCHASE_SHORTCUT,
+	ignore_inputs: true,
+	condition: can_create("Purchase Invoice"),
+	description: __("Quick Purchase voucher (Tally-style)"),
+	action: () => open_or_switch_voucher("purchase"),
 });
 
 frappe.ui.keys.add_shortcut({

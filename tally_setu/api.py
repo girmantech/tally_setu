@@ -114,3 +114,104 @@ def create_journal_voucher(
 	je.submit()
 
 	return {"name": je.name, "party": f"{debit_account} → {credit_account}", "amount": flt(amount)}
+
+
+def _create_item_voucher(
+	doctype,
+	party_field,
+	party,
+	item_code,
+	qty,
+	rate,
+	reference_field,
+	reference_no,
+	remarks,
+	posting_date,
+	company,
+):
+	"""Shared builder for a single-line Sales/Purchase Invoice — the ERPNext
+	equivalent of a Tally Sales/Purchase voucher.
+
+	Deliberately leaves `update_stock` at its default (0/off): this app is
+	scoped to Accounting/Selling/Item, not Inventory, so a quick voucher posts
+	purely as an accounting document with no stock movement and no warehouse
+	needed — confirmed both doctypes' warehouse validation is gated entirely
+	behind update_stock. item_code + qty + rate is enough; income/expense
+	account, cost center, and UOM are filled in by the controller's own
+	set_missing_values() during insert()/submit(), same as core ERPNext does
+	for any invoice.
+	"""
+	company = _get_company(company)
+
+	if not frappe.has_permission(doctype, "create"):
+		frappe.throw(_("Not permitted to create {0}").format(doctype), frappe.PermissionError)
+
+	doc = frappe.new_doc(doctype)
+	doc.set(party_field, party)
+	doc.company = company
+	doc.posting_date = posting_date or nowdate()
+	doc.due_date = posting_date or nowdate()
+	doc.set(reference_field, reference_no or "Tally Setu")
+	doc.remarks = remarks
+	doc.append("items", {"item_code": item_code, "qty": flt(qty), "rate": flt(rate)})
+
+	doc.insert()
+	doc.submit()
+
+	return {"name": doc.name, "party": doc.get(party_field), "amount": doc.grand_total}
+
+
+@frappe.whitelist()
+def create_sales_voucher(
+	customer,
+	item_code,
+	qty,
+	rate,
+	reference_no=None,
+	remarks=None,
+	posting_date=None,
+	company=None,
+):
+	"""Create and submit a single-line Sales Invoice — the ERPNext
+	equivalent of a Tally Sales voucher (F8)."""
+	return _create_item_voucher(
+		"Sales Invoice",
+		"customer",
+		customer,
+		item_code,
+		qty,
+		rate,
+		"po_no",
+		reference_no,
+		remarks,
+		posting_date,
+		company,
+	)
+
+
+@frappe.whitelist()
+def create_purchase_voucher(
+	supplier,
+	item_code,
+	qty,
+	rate,
+	reference_no=None,
+	remarks=None,
+	posting_date=None,
+	company=None,
+):
+	"""Create and submit a single-line Purchase Invoice — the ERPNext
+	equivalent of a Tally Purchase voucher (F9)."""
+	return _create_item_voucher(
+		"Purchase Invoice",
+		"supplier",
+		supplier,
+		item_code,
+		qty,
+		rate,
+		"bill_no",
+		reference_no,
+		remarks,
+		posting_date,
+		company,
+	)
