@@ -1,0 +1,56 @@
+{
+ "allow_roles": [
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Sales User"
+  },
+  {
+   "role": "Sales Manager"
+  },
+  {
+   "role": "Purchase User"
+  },
+  {
+   "role": "Purchase Manager"
+  }
+ ],
+ "creation": "2026-07-25 19:50:10.680993",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "idx": 0,
+ "is_complete": 0,
+ "modified": "2026-07-25 19:50:10.680993",
+ "modified_by": "Administrator",
+ "module": "Tally Setu",
+ "name": "Tally Setu Onboarding",
+ "owner": "Administrator",
+ "steps": [
+  {
+   "step": "Create a Customer or Supplier Ledger"
+  },
+  {
+   "step": "Create a Stock Item"
+  },
+  {
+   "step": "Record a Sales Voucher"
+  },
+  {
+   "step": "Record a Purchase Voucher"
+  },
+  {
+   "step": "Record a Payment or Receipt Voucher"
+  },
+  {
+   "step": "Record a Journal Voucher"
+  },
+  {
+   "step": "View your Day Book"
+  }
+ ],
+ "title": "Coming from Tally? Start here"
+}

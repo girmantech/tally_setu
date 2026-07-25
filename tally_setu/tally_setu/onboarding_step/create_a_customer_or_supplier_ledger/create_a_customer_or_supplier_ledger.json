@@ -1,0 +1,21 @@
+{
+ "action": "Create Entry",
+ "action_label": "Create Customer",
+ "creation": "2026-07-25 19:50:10.638033",
+ "description": "In Tally, this was creating a **Ledger** under *Sundry Debtors* (for a customer) or *Sundry Creditors* (for a supplier). In ERPNext these are two separate masters \u2014 **Customer** and **Supplier** \u2014 instead of one generic Ledger. This step creates a Customer; use the Supplier list to create a supplier the same way.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-07-25 19:50:10.638033",
+ "modified_by": "Administrator",
+ "name": "Create a Customer or Supplier Ledger",
+ "owner": "Administrator",
+ "reference_document": "Customer",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Create a Customer or Supplier Ledger",
+ "validate_action": 1
+}

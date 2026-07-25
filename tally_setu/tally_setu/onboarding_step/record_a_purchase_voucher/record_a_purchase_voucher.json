@@ -1,0 +1,21 @@
+{
+ "action": "Create Entry",
+ "action_label": "Create Purchase Invoice",
+ "creation": "2026-07-25 19:50:10.672819",
+ "description": "Tally's **Purchase Voucher** (F9) is ERPNext's **Purchase Invoice**. Purchase Order is an optional earlier stage for tracking a pending order before billing.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-07-25 19:50:10.672819",
+ "modified_by": "Administrator",
+ "name": "Record a Purchase Voucher",
+ "owner": "Administrator",
+ "reference_document": "Purchase Invoice",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Record a Purchase Voucher",
+ "validate_action": 1
+}

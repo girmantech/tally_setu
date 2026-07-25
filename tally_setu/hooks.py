@@ -28,6 +28,12 @@ app_license = "mit"
 # app_include_css = "/assets/quick_entry/css/quick_entry.css"
 app_include_js = ["tally_setu.bundle.js"]
 
+# Fixtures
+# ------------------
+# Property Setters that add Tally-mapping help text to standard ERPNext fields
+# (Customer, Item, Payment Entry, etc.) — see tally_setu/fixtures/property_setter.json
+fixtures = [{"doctype": "Property Setter", "filters": [["module", "=", "Tally Setu"]]}]
+
 # include js, css files in header of web template
 # web_include_css = "/assets/quick_entry/css/quick_entry.css"
 # web_include_js = "/assets/quick_entry/js/quick_entry.js"
