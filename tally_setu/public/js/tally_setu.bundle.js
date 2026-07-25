@@ -1,40 +1,68 @@
 import { QuickVoucherDialog } from "./quick_voucher_dialog";
 
 // TEMPORARY bindings for easy testing on a Mac without touching F-key/Fn
-// settings — Alt+O / Alt+I instead of the Tally-authentic F5/F6. Swap the
-// two `shortcut` strings below back to "f5" / "f6" once F-key handling is
+// settings — Alt+<letter> instead of Tally-authentic F-keys. Swap the
+// `shortcut` strings below back to F4/F5/F6/F7 once F-key handling is
 // confirmed (that path also needs the key_map patch further down).
 const PAYMENT_SHORTCUT = "alt+o";
 const RECEIPT_SHORTCUT = "alt+i";
 const DAY_BOOK_SHORTCUT = "alt+d";
+const CONTRA_SHORTCUT = "alt+c";
+const JOURNAL_SHORTCUT = "alt+j";
 
-// Only needed if/when switching back to "f5"/"f6": frappe.ui.keys.key_map
-// only maps keyCodes up to F5 (112-116) out of the box, so F6 needs adding.
+// Only needed if/when switching back to F-keys: frappe.ui.keys.key_map only
+// maps keyCodes up to F5 (112-116) out of the box, so F6/F7 need adding.
 // get_key() reads this map live on every keypress, so it's safe to set here.
 frappe.ui.keys.key_map[117] = "f6";
+frappe.ui.keys.key_map[118] = "f7";
 
-function can_use_quick_entry() {
-	return frappe.session.user !== "Guest" && frappe.model.can_create("Payment Entry");
+function can_create(doctype) {
+	return () => frappe.session.user !== "Guest" && frappe.model.can_create(doctype);
+}
+
+// While a quick-voucher dialog is open, pressing a different voucher-type
+// shortcut switches it in place instead of stacking a new one on top —
+// mirrors Tally letting you change voucher type mid-entry.
+let active_voucher_dialog = null;
+
+function open_or_switch_voucher(kind) {
+	if (active_voucher_dialog && active_voucher_dialog.dialog && active_voucher_dialog.dialog.display) {
+		active_voucher_dialog.switch_kind(kind);
+	} else {
+		active_voucher_dialog = new QuickVoucherDialog(kind);
+	}
 }
 
 frappe.ui.keys.add_shortcut({
 	shortcut: PAYMENT_SHORTCUT,
 	ignore_inputs: true,
-	condition: can_use_quick_entry,
+	condition: can_create("Payment Entry"),
 	description: __("Quick Payment (Tally-style)"),
-	action: () => {
-		new QuickVoucherDialog("Pay");
-	},
+	action: () => open_or_switch_voucher("pay"),
 });
 
 frappe.ui.keys.add_shortcut({
 	shortcut: RECEIPT_SHORTCUT,
 	ignore_inputs: true,
-	condition: can_use_quick_entry,
+	condition: can_create("Payment Entry"),
 	description: __("Quick Receipt (Tally-style)"),
-	action: () => {
-		new QuickVoucherDialog("Receive");
-	},
+	action: () => open_or_switch_voucher("receive"),
+});
+
+frappe.ui.keys.add_shortcut({
+	shortcut: CONTRA_SHORTCUT,
+	ignore_inputs: true,
+	condition: can_create("Payment Entry"),
+	description: __("Quick Contra (Tally-style) — cash/bank transfer"),
+	action: () => open_or_switch_voucher("contra"),
+});
+
+frappe.ui.keys.add_shortcut({
+	shortcut: JOURNAL_SHORTCUT,
+	ignore_inputs: true,
+	condition: can_create("Journal Entry"),
+	description: __("Quick Journal (Tally-style)"),
+	action: () => open_or_switch_voucher("journal"),
 });
 
 frappe.ui.keys.add_shortcut({

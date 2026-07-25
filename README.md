@@ -11,7 +11,9 @@ from Tally, scoped to Accounting + Selling + Item (no Inventory/Manufacturing):
 **1. Quick voucher entry.** Global keyboard shortcuts open a minimal, single-screen
 voucher dialog — no navigating to a list, clicking New, or leaving the keyboard.
 After each entry, the dialog clears itself and stays open, ready for the next
-voucher, instead of dropping you back at a list view.
+voucher, instead of dropping you back at a list view. While the dialog is open,
+pressing a different voucher-type shortcut switches it in place — same idea as
+changing voucher type mid-entry in Tally, instead of closing and reopening.
 
 **2. The "Tally Setu" Workspace.** A Gateway-of-Tally-style home screen (Desk
 sidebar → Tally Setu) grouping the ledgers and vouchers you used daily in Tally,
@@ -31,6 +33,8 @@ Currently supported shortcuts:
 |---|---|---|
 | `Alt+O` | Quick Payment | `F5` |
 | `Alt+I` | Quick Receipt | `F6` |
+| `Alt+C` | Quick Contra (cash/bank transfer) | `F4` |
+| `Alt+J` | Quick Journal | `F7` |
 | `Alt+D` | Day Book (today's General Ledger) | `Alt+F2` |
 | `Shift+/` (`?`) | Full keyboard shortcut list (built into Frappe) | — |
 
@@ -39,17 +43,20 @@ testing (no Fn-key fuss on Mac); the intent is to move to Tally-authentic F-keys
 once that's confirmed reliable across browsers — see the comments in
 `tally_setu/public/js/tally_setu.bundle.js`.
 
-Payment/Receipt create and submit a real ERPNext Payment Entry via a whitelisted
-`create_voucher` API, reusing ERPNext's own account-resolution helpers
+Payment/Receipt/Contra create and submit a real ERPNext Payment Entry via a
+whitelisted `create_voucher` API, reusing ERPNext's own account-resolution helpers
 (`get_party_account`, `get_bank_cash_account`) so behavior stays in sync with core
-ERPNext instead of being re-derived.
+ERPNext instead of being re-derived — Contra is simply `payment_type = "Internal
+Transfer"` with both sides resolved from Mode of Payment, no party. Journal creates
+a minimal two-line Journal Entry (`create_journal_voucher`) — one debit account,
+one credit account, one amount — with the Account fields filtered to exclude
+Receivable/Payable accounts, since a party-specific adjustment belongs on a
+Payment Entry instead.
 
 ### Roadmap
 
-- Remaining Tally voucher types in their original F-key order — Journal, Contra,
-  Sales, Purchase — as both new shortcuts and in-place switching inside the
-  existing quick-voucher dialog (press a different shortcut while it's open to
-  re-render as that voucher type, instead of closing and reopening)
+- Sales and Purchase quick vouchers — the biggest remaining piece, needs a new
+  item-line input (item, qty, rate) unlike every voucher type so far
 - A quick party ledger/statement lookup shortcut (running balance + recent
   transactions, without navigating the full Accounts Receivable report)
 - A Company switcher shortcut (Tally's `F3`) — ERPNext has no equivalent
