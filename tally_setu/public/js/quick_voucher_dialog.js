@@ -7,12 +7,12 @@ export class QuickVoucherDialog {
 	}
 
 	make_dialog() {
-		// NOTE: labels reflect the temporary Alt+P / Alt+R test bindings —
+		// NOTE: labels reflect the temporary Alt+O / Alt+I test bindings —
 		// update alongside tally_setu.bundle.js if you switch back to F5/F6.
 		const title =
 			this.payment_type === "Receive"
-				? __("Quick Receipt (Alt+R)")
-				: __("Quick Payment (Alt+P)");
+				? __("Quick Receipt (Alt+I)")
+				: __("Quick Payment (Alt+O)");
 
 		this.dialog = new frappe.ui.Dialog({
 			title,

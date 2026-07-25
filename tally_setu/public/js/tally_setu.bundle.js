@@ -1,11 +1,11 @@
 import { QuickVoucherDialog } from "./quick_voucher_dialog";
 
 // TEMPORARY bindings for easy testing on a Mac without touching F-key/Fn
-// settings — Alt+P / Alt+R instead of the Tally-authentic F5/F6. Swap the
+// settings — Alt+O / Alt+I instead of the Tally-authentic F5/F6. Swap the
 // two `shortcut` strings below back to "f5" / "f6" once F-key handling is
 // confirmed (that path also needs the key_map patch further down).
-const PAYMENT_SHORTCUT = "alt+p";
-const RECEIPT_SHORTCUT = "alt+r";
+const PAYMENT_SHORTCUT = "alt+o";
+const RECEIPT_SHORTCUT = "alt+i";
 
 // Only needed if/when switching back to "f5"/"f6": frappe.ui.keys.key_map
 // only maps keyCodes up to F5 (112-116) out of the box, so F6 needs adding.
