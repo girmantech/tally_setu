@@ -1,7 +1,7 @@
 {
  "app": "tally_setu",
  "charts": [],
- "content": "[{\"id\": \"HQGFjhWmZY\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Tally Setu</b></span>\", \"col\": 12}}, {\"id\": \"HaaGIGIVKb\", \"type\": \"paragraph\", \"data\": {\"text\": \"This groups the ledgers and vouchers you used daily in Tally, with their ERPNext equivalents. New here? Work through the checklist below.\", \"col\": 12}}, {\"id\": \"RPWnfxOvth\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Tally Setu Onboarding\", \"col\": 12}}, {\"id\": \"cuPUeVoxhn\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Keyboard Shortcuts</b></span>\", \"col\": 12}}, {\"id\": \"opbrjMBxqs\", \"type\": \"paragraph\", \"data\": {\"text\": \"These work from anywhere in the Desk \\u2014 even while a field is focused elsewhere, just like Tally.\", \"col\": 12}}, {\"id\": \"NnzfETqyxG\", \"type\": \"paragraph\", \"data\": {\"text\": \"<table class='table table-bordered' style='max-width: 640px;'><thead><tr><th>Shortcut</th><th>Opens</th><th>In Tally, this was</th></tr></thead><tbody><tr><td><b>Alt+O</b></td><td>Payment</td><td class='text-muted'>Tally's F5</td></tr><tr><td><b>Alt+I</b></td><td>Receipt</td><td class='text-muted'>Tally's F6</td></tr><tr><td><b>Alt+D</b></td><td>Day Book</td><td class='text-muted'>Tally's Alt+F2</td></tr><tr><td><b>Alt+C</b></td><td>Contra <span class=\\\"text-muted\\\">(coming soon)</span></td><td class='text-muted'>Tally's F4</td></tr><tr><td><b>Alt+J</b></td><td>Journal <span class=\\\"text-muted\\\">(coming soon)</span></td><td class='text-muted'>Tally's F7</td></tr><tr><td><b>Alt+S</b></td><td>Sales <span class=\\\"text-muted\\\">(coming soon)</span></td><td class='text-muted'>Tally's F8</td></tr><tr><td><b>Alt+P</b></td><td>Purchase <span class=\\\"text-muted\\\">(coming soon)</span></td><td class='text-muted'>Tally's F9</td></tr></tbody></table>\", \"col\": 12}}, {\"id\": \"asdKJLJgaS\", \"type\": \"paragraph\", \"data\": {\"text\": \"Press <b>Shift+/</b> (i.e. <b>?</b>) anywhere to see the full list of Desk keyboard shortcuts, including these.\", \"col\": 12}}, {\"id\": \"DWUcpFirrn\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Day Book (General Ledger)\", \"col\": 4}}, {\"id\": \"auUGuphHxo\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Masters & Vouchers</b></span>\", \"col\": 12}}, {\"id\": \"nDbVwPGJiB\", \"type\": \"card\", \"data\": {\"card_name\": \"Masters (Ledgers & Stock Items)\", \"col\": 4}}, {\"id\": \"YcyrrfeXVG\", \"type\": \"card\", \"data\": {\"card_name\": \"Selling (Sales Vouchers)\", \"col\": 4}}, {\"id\": \"WBkDNHyaXG\", \"type\": \"card\", \"data\": {\"card_name\": \"Buying (Purchase Vouchers)\", \"col\": 4}}, {\"id\": \"FpHjuzxlPT\", \"type\": \"card\", \"data\": {\"card_name\": \"Accounting Vouchers\", \"col\": 4}}, {\"id\": \"WzRcoFGyWv\", \"type\": \"card\", \"data\": {\"card_name\": \"Day Book & Reports\", \"col\": 4}}]",
+ "content": "[{\"id\": \"aIIHblrIZj\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h3\\\"><b>Gateway of Tally</b></span>\", \"col\": 12}}, {\"id\": \"STRzDjqwqQ\", \"type\": \"paragraph\", \"data\": {\"text\": \"The vouchers, masters, and reports you used daily in Tally, laid out the way Tally's own Gateway screen does \\u2014 with their ERPNext equivalents.\", \"col\": 12}}, {\"id\": \"hUSTKPRaxT\", \"type\": \"paragraph\", \"data\": {\"text\": \"<div style='border:1px solid var(--border-color); border-radius:6px; padding:10px 14px; height:100%;'><div style='font-weight:600; margin-bottom:6px;'>Current Company</div><div>Ashoka Traders</div><div style='margin-top:10px; font-weight:600;'>Current Period</div><div>1 Apr 2026 to 31 Mar 2027</div><div style='margin-top:10px; font-weight:600;'>Current Date</div><div>27 Jul 2026 <span class='text-muted small'>(as of last sync)</span></div><div style='margin-top:10px; font-weight:600;'>Base Currency</div><div>INR</div></div>\", \"col\": 3}}, {\"id\": \"DSeZdTNbXQ\", \"type\": \"paragraph\", \"data\": {\"text\": \"<div style='border:1px solid var(--border-color); border-radius:6px; padding:10px 14px; height:100%;'><div style='font-weight:600;'>Masters</div><div class='text-muted small' style='margin-bottom:4px;'>Tally split Create/Alter into separate menus \\u2014 ERPNext combines both: open the list below, then + New or click a row.</div><ol style='margin-bottom:14px;'><li><a href='/app/customer'>Customer</a></li><li><a href='/app/supplier'>Supplier</a></li><li><a href='/app/item'>Item</a></li><li><a href='/app/account/view/tree'>Chart of Accounts</a></li></ol><div style='font-weight:600;'>Selling</div><ol start='5' style='margin-bottom:14px;'><li><a href='/app/quotation'>Quotation</a></li><li><a href='/app/sales-order'>Sales Order</a></li><li><a href='/app/sales-invoice'>Sales Invoice</a> <span class='text-muted'>\\u2014 Alt+S</span></li></ol><div style='font-weight:600;'>Buying</div><ol start='8' style='margin-bottom:14px;'><li><a href='/app/purchase-order'>Purchase Order</a></li><li><a href='/app/purchase-invoice'>Purchase Invoice</a> <span class='text-muted'>\\u2014 Alt+P</span></li></ol><div style='font-weight:600;'>Accounting Vouchers</div><ol start='10' style='margin-bottom:14px;'><li>Payment <span class='text-muted'>\\u2014 Alt+O</span></li><li>Receipt <span class='text-muted'>\\u2014 Alt+I</span></li><li>Contra <span class='text-muted'>\\u2014 Alt+C</span></li><li>Journal <span class='text-muted'>\\u2014 Alt+J</span></li></ol><div style='font-weight:600;'>Day Book</div><ol start='14' style='margin-bottom:14px;'><li><a href='/app/query-report/General Ledger'>Day Book (General Ledger)</a> <span class='text-muted'>\\u2014 Alt+D</span></li></ol><div style='font-weight:600;'>Reports</div><ol start='15'><li><a href='/app/query-report/Balance Sheet'>Balance Sheet</a></li><li><a href='/app/query-report/Profit and Loss Statement'>Profit and Loss Statement</a></li></ol></div>\", \"col\": 6}}, {\"id\": \"OLkJSvvSeu\", \"type\": \"paragraph\", \"data\": {\"text\": \"<div style='border:1px solid var(--border-color); border-radius:6px; padding:10px 14px; height:100%;'><div style='font-weight:600; margin-bottom:6px;'>Button Bar</div><div style='padding:2px 0;'><b>Alt+O</b> <span class='text-muted'>Payment</span></div><div style='padding:2px 0;'><b>Alt+I</b> <span class='text-muted'>Receipt</span></div><div style='padding:2px 0;'><b>Alt+C</b> <span class='text-muted'>Contra</span></div><div style='padding:2px 0;'><b>Alt+J</b> <span class='text-muted'>Journal</span></div><div style='padding:2px 0;'><b>Alt+S</b> <span class='text-muted'>Sales</span></div><div style='padding:2px 0;'><b>Alt+P</b> <span class='text-muted'>Purchase</span></div><div style='padding:2px 0;'><b>Alt+D</b> <span class='text-muted'>Day Book</span></div><div style='margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color);'><b>Shift+/</b> <span class='text-muted'>All Shortcuts</span></div></div>\", \"col\": 3}}, {\"id\": \"whkDOEAcjd\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Getting Started</b></span>\", \"col\": 12}}, {\"id\": \"QtirbzcYJN\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Tally Setu Onboarding\", \"col\": 12}}]",
  "creation": "2026-07-25 19:50:10.709428",
  "custom_blocks": [],
  "docstatus": 0,
@@ -14,15 +14,6 @@
  "label": "Tally Setu",
  "link_type": "DocType",
  "links": [
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Masters (Ledgers & Stock Items)",
-   "link_count": 0,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
   {
    "hidden": 0,
    "is_query_report": 0,
@@ -56,11 +47,12 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Selling (Sales Vouchers)",
+   "label": "Chart of Accounts",
    "link_count": 0,
+   "link_to": "Account",
    "link_type": "DocType",
    "onboard": 0,
-   "type": "Card Break"
+   "type": "Link"
   },
   {
    "hidden": 0,
@@ -95,15 +87,6 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Buying (Purchase Vouchers)",
-   "link_count": 0,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
    "label": "Purchase Order",
    "link_count": 0,
    "link_to": "Purchase Order",
@@ -120,15 +103,6 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Accounting Vouchers",
-   "link_count": 0,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
   },
   {
    "hidden": 0,
@@ -153,15 +127,6 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Day Book & Reports",
-   "link_count": 0,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
    "label": "General Ledger",
    "link_count": 0,
    "link_to": "General Ledger",
@@ -169,9 +134,31 @@
    "onboard": 0,
    "report_ref_doctype": "GL Entry",
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Balance Sheet",
+   "link_count": 0,
+   "link_to": "Balance Sheet",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "GL Entry",
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Profit and Loss Statement",
+   "link_count": 0,
+   "link_to": "Profit and Loss Statement",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "GL Entry",
+   "type": "Link"
   }
  ],
- "modified": "2026-07-25 22:30:09.486412",
+ "modified": "2026-07-27 09:11:45.883239",
  "modified_by": "Administrator",
  "module": "Tally Setu",
  "name": "Tally Setu",
@@ -188,6 +175,29 @@
    "doc_view": "",
    "label": "Day Book (General Ledger)",
    "link_to": "General Ledger",
+   "report_ref_doctype": "GL Entry",
+   "type": "Report"
+  },
+  {
+   "color": "Green",
+   "doc_view": "Tree",
+   "label": "Chart of Accounts",
+   "link_to": "Account",
+   "type": "DocType"
+  },
+  {
+   "color": "Yellow",
+   "doc_view": "",
+   "label": "Balance Sheet",
+   "link_to": "Balance Sheet",
+   "report_ref_doctype": "GL Entry",
+   "type": "Report"
+  },
+  {
+   "color": "Yellow",
+   "doc_view": "",
+   "label": "Profit and Loss Statement",
+   "link_to": "Profit and Loss Statement",
    "report_ref_doctype": "GL Entry",
    "type": "Report"
   }

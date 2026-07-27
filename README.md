@@ -15,11 +15,14 @@ voucher, instead of dropping you back at a list view. While the dialog is open,
 pressing a different voucher-type shortcut switches it in place — same idea as
 changing voucher type mid-entry in Tally, instead of closing and reopening.
 
-**2. The "Tally Setu" Workspace.** A Gateway-of-Tally-style home screen (Desk
-sidebar → Tally Setu) grouping the ledgers and vouchers you used daily in Tally,
-with a reference table of every shortcut and what it mapped to in Tally, plus an
-embedded onboarding checklist ("Tally Setu Onboarding") walking through Create a
-Ledger → Create a Stock Item → Sales/Purchase/Payment/Journal Voucher → Day Book,
+**2. The "Tally Setu" Workspace.** A home screen (Desk sidebar → Tally Setu) laid
+out like Tally's own Gateway of Tally screen — three columns: company info (name,
+current fiscal period, base currency) on the left, a single sequential numbered
+menu of every master/voucher/report in the middle (Customer → Chart of Accounts →
+Selling → Buying → Accounting Vouchers → Day Book → Reports), and a "Button Bar"
+of every keyboard shortcut on the right, mirroring Tally's own F-key strip. An
+onboarding checklist ("Tally Setu Onboarding") sits below, walking through Create
+a Ledger → Create a Stock Item → Sales/Purchase/Payment/Journal Voucher → Day Book,
 each step explaining the ERPNext equivalent.
 
 **3. Inline field help text.** ~18 curated fields on Customer, Supplier, Item,
