@@ -71,7 +71,12 @@ bold in each of its 12 linked rows:
 Only active on the Tally Setu workspace itself (checked via `frappe.get_route()`)
 and never while typing in any field (Frappe's own shortcut dispatcher already
 skips the handler whenever an input/textarea is focused) — so it can't misfire
-elsewhere in the Desk or hijack normal typing.
+elsewhere in the Desk or hijack normal typing. Frappe's own Workspace view
+separately binds every letter a-z to "open the navbar search" on the same page;
+without extra handling both would fire on the same keypress, so
+`tally_setu.bundle.js` strips just these 12 reserved letters from that built-in
+binding on this page, leaving it untouched for every other letter and every
+other workspace.
 
 Payment/Receipt/Contra create and submit a real ERPNext Payment Entry via a
 whitelisted `create_voucher` API, reusing ERPNext's own account-resolution helpers
