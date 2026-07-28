@@ -20,10 +20,15 @@ out like Tally's own Gateway of Tally screen — three columns: company info (na
 current fiscal period, base currency) on the left, a single sequential numbered
 menu of every master/voucher/report in the middle (Customer → Chart of Accounts →
 Selling → Buying → Accounting Vouchers → Day Book → Reports), and a "Button Bar"
-of every keyboard shortcut on the right, mirroring Tally's own F-key strip. An
-onboarding checklist ("Tally Setu Onboarding") sits below, walking through Create
-a Ledger → Create a Stock Item → Sales/Purchase/Payment/Journal Voucher → Day Book,
-each step explaining the ERPNext equivalent.
+of every keyboard shortcut on the right, mirroring Tally's own F-key strip. Like
+real Tally, one letter in each of the 12 linked menu rows is bold — press that
+bare letter (no Alt) while on this page to jump straight there, same as Tally's
+own single-key Gateway navigation (e.g. **H** for Chart of Accounts, **B** for
+Balance Sheet); scoped to only this page, so it never interferes with typing
+anywhere else in the Desk. An onboarding checklist ("Tally Setu Onboarding") sits
+below, walking through Create a Ledger → Create a Stock Item →
+Sales/Purchase/Payment/Journal Voucher → Day Book, each step explaining the
+ERPNext equivalent.
 
 **3. Inline field help text.** ~18 curated fields on Customer, Supplier, Item,
 Quotation, Sales Order, Sales Invoice, Purchase Order, Purchase Invoice, Payment
@@ -47,6 +52,26 @@ These use `Option+letter` rather than F-keys — chosen for reliable cross-platf
 testing (no Fn-key fuss on Mac); the intent is to move to Tally-authentic F-keys
 once that's confirmed reliable across browsers — see the comments in
 `tally_setu/public/js/tally_setu.bundle.js`.
+
+Separately, real Tally also lets you press a bare letter (no modifier) to jump
+straight to a menu item while looking at the Gateway of Tally screen — the
+workspace's center menu carries the same convention, with the shortcut letter
+bold in each of its 12 linked rows:
+
+| Key | Opens | Key | Opens |
+|---|---|---|---|
+| `C` | Customer | `R` | Purchase Order |
+| `U` | Supplier | `P` | Purchase Invoice |
+| `I` | Item | `D` | Day Book |
+| `H` | Chart of Accounts | `B` | Balance Sheet |
+| `Q` | Quotation | `L` | Profit and Loss Statement |
+| `O` | Sales Order | | |
+| `S` | Sales Invoice | | |
+
+Only active on the Tally Setu workspace itself (checked via `frappe.get_route()`)
+and never while typing in any field (Frappe's own shortcut dispatcher already
+skips the handler whenever an input/textarea is focused) — so it can't misfire
+elsewhere in the Desk or hijack normal typing.
 
 Payment/Receipt/Contra create and submit a real ERPNext Payment Entry via a
 whitelisted `create_voucher` API, reusing ERPNext's own account-resolution helpers

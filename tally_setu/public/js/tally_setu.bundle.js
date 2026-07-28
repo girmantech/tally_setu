@@ -99,3 +99,40 @@ frappe.ui.keys.add_shortcut({
 		});
 	},
 });
+
+// Gateway-of-Tally-style single-key navigation, matching the bold letter shown
+// against each row in the workspace's center menu (setup_workspace.py's
+// GATEWAY_SHORTCUTS — keep both tables in sync by hand, they can't literally
+// share code across Python/JS). Real Tally only honours these bare letters
+// while you're looking at the Gateway screen itself, not the whole app, and
+// deliberately no `ignore_inputs` here (left at its default false) so typing
+// in any field — including the navbar search — is never hijacked; the
+// `condition` below scopes it further, to just this one workspace route.
+const on_gateway_page = () =>
+	frappe.session.user !== "Guest" &&
+	frappe.get_route()[0] === "workspace" &&
+	frappe.get_route()[1] === "Tally Setu";
+
+const GATEWAY_SHORTCUTS = [
+	["c", "Customer", ["customer"]],
+	["u", "Supplier", ["supplier"]],
+	["i", "Item", ["item"]],
+	["h", "Chart of Accounts", ["account", "view", "tree"]],
+	["q", "Quotation", ["quotation"]],
+	["o", "Sales Order", ["sales-order"]],
+	["s", "Sales Invoice", ["sales-invoice"]],
+	["r", "Purchase Order", ["purchase-order"]],
+	["p", "Purchase Invoice", ["purchase-invoice"]],
+	["d", "Day Book (General Ledger)", ["query-report", "General Ledger"]],
+	["b", "Balance Sheet", ["query-report", "Balance Sheet"]],
+	["l", "Profit and Loss Statement", ["query-report", "Profit and Loss Statement"]],
+];
+
+GATEWAY_SHORTCUTS.forEach(([letter, label, route]) => {
+	frappe.ui.keys.add_shortcut({
+		shortcut: letter,
+		condition: on_gateway_page,
+		description: __("Gateway of Tally: {0}", [label]),
+		action: () => frappe.set_route(...route),
+	});
+});
