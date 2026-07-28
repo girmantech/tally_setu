@@ -110,7 +110,7 @@ frappe.ui.keys.add_shortcut({
 // `condition` below scopes it further, to just this one workspace route.
 const on_gateway_page = () =>
 	frappe.session.user !== "Guest" &&
-	frappe.get_route()[0] === "workspace" &&
+	frappe.get_route()[0] === "Workspaces" &&
 	frappe.get_route()[1] === "Tally Setu";
 
 const GATEWAY_SHORTCUTS = [
@@ -135,4 +135,23 @@ GATEWAY_SHORTCUTS.forEach(([letter, label, route]) => {
 		description: __("Gateway of Tally: {0}", [label]),
 		action: () => frappe.set_route(...route),
 	});
+});
+
+// Frappe's own Workspace view registers EVERY letter a-z as a page-scoped
+// "start typing to open the search bar" shortcut, page-matched the same way
+// ours is (views/workspace/workspace.js: register_awesomebar_shortcut()) —
+// both handlers fire on the same keypress, so without this, pressing any of
+// our 12 reserved letters both navigates *and* pops open search. Strip only
+// our 12 letters' worth of that built-in binding, every time we land on this
+// workspace — leaves the other 14 letters' "type to search" behavior working
+// as normal, everywhere else it's still Frappe's default. Deferred one tick
+// so this runs after the Workspace view's own (synchronous) registration.
+frappe.router.on("change", () => {
+	const route = frappe.get_route();
+	if (route[0] !== "Workspaces" || route[1] !== "Tally Setu") return;
+	setTimeout(() => {
+		const page = frappe.container.page && frappe.container.page.page;
+		if (!page) return;
+		GATEWAY_SHORTCUTS.forEach(([letter]) => frappe.ui.keys.off(letter, page));
+	}, 0);
 });
