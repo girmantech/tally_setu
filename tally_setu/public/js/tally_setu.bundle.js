@@ -1,28 +1,19 @@
 import { QuickVoucherDialog } from "./quick_voucher_dialog";
+import { bind_shortcuts } from "./shortcut_registry";
 
-// TEMPORARY bindings for easy testing on a Mac without touching F-key/Fn
-// settings — Alt+<letter> instead of Tally-authentic F-keys. Swap the
-// `shortcut` strings below back to F4/F5/F6/F7 once F-key handling is
-// confirmed (that path also needs the key_map patch further down).
-const PAYMENT_SHORTCUT = "alt+o";
-const RECEIPT_SHORTCUT = "alt+i";
-const DAY_BOOK_SHORTCUT = "alt+d";
-const CONTRA_SHORTCUT = "alt+c";
-const JOURNAL_SHORTCUT = "alt+j";
-const SALES_SHORTCUT = "alt+s";
-const PURCHASE_SHORTCUT = "alt+p";
-
-// Only needed if/when switching back to F-keys: frappe.ui.keys.key_map only
-// maps keyCodes up to F5 (112-116) out of the box, so F6-F9 need adding.
-// get_key() reads this map live on every keypress, so it's safe to set here.
-frappe.ui.keys.key_map[117] = "f6";
-frappe.ui.keys.key_map[118] = "f7";
-frappe.ui.keys.key_map[119] = "f8";
-frappe.ui.keys.key_map[120] = "f9";
-
-function can_create(doctype) {
-	return () => frappe.session.user !== "Guest" && frappe.model.can_create(doctype);
-}
+// frappe.ui.keys.key_map only maps keyCodes up to F5 (112-116) out of the box.
+// Tally's voucher keys run to F9, and the settings page offers up to F12, so
+// F6-F12 need adding. get_key() reads this map live on every keypress, so it's
+// safe to set here.
+Object.assign(frappe.ui.keys.key_map, {
+	117: "f6",
+	118: "f7",
+	119: "f8",
+	120: "f9",
+	121: "f10",
+	122: "f11",
+	123: "f12",
+});
 
 // While a quick-voucher dialog is open, pressing a different voucher-type
 // shortcut switches it in place instead of stacking a new one on top —
@@ -37,68 +28,26 @@ function open_or_switch_voucher(kind) {
 	}
 }
 
-frappe.ui.keys.add_shortcut({
-	shortcut: PAYMENT_SHORTCUT,
-	ignore_inputs: true,
-	condition: can_create("Payment Entry"),
-	description: __("Quick Payment (Tally-style)"),
-	action: () => open_or_switch_voucher("pay"),
-});
+// Which key opens each voucher is not decided here: the server resolves it
+// (tally_setu/shortcuts.py) and shortcut_registry binds it. This only says
+// what each action does.
+const VOUCHER_SHORTCUTS = {
+	contra: __("Quick Contra (Tally-style)"),
+	pay: __("Quick Payment (Tally-style)"),
+	receive: __("Quick Receipt (Tally-style)"),
+	journal: __("Quick Journal (Tally-style)"),
+	sales: __("Quick Sales voucher (Tally-style)"),
+	purchase: __("Quick Purchase voucher (Tally-style)"),
+};
 
-frappe.ui.keys.add_shortcut({
-	shortcut: RECEIPT_SHORTCUT,
-	ignore_inputs: true,
-	condition: can_create("Payment Entry"),
-	description: __("Quick Receipt (Tally-style)"),
-	action: () => open_or_switch_voucher("receive"),
-});
-
-frappe.ui.keys.add_shortcut({
-	shortcut: CONTRA_SHORTCUT,
-	ignore_inputs: true,
-	condition: can_create("Payment Entry"),
-	description: __("Quick Contra (Tally-style) — cash/bank transfer"),
-	action: () => open_or_switch_voucher("contra"),
-});
-
-frappe.ui.keys.add_shortcut({
-	shortcut: JOURNAL_SHORTCUT,
-	ignore_inputs: true,
-	condition: can_create("Journal Entry"),
-	description: __("Quick Journal (Tally-style)"),
-	action: () => open_or_switch_voucher("journal"),
-});
-
-frappe.ui.keys.add_shortcut({
-	shortcut: SALES_SHORTCUT,
-	ignore_inputs: true,
-	condition: can_create("Sales Invoice"),
-	description: __("Quick Sales voucher (Tally-style)"),
-	action: () => open_or_switch_voucher("sales"),
-});
-
-frappe.ui.keys.add_shortcut({
-	shortcut: PURCHASE_SHORTCUT,
-	ignore_inputs: true,
-	condition: can_create("Purchase Invoice"),
-	description: __("Quick Purchase voucher (Tally-style)"),
-	action: () => open_or_switch_voucher("purchase"),
-});
-
-frappe.ui.keys.add_shortcut({
-	shortcut: DAY_BOOK_SHORTCUT,
-	ignore_inputs: true,
-	condition: () => frappe.session.user !== "Guest",
-	description: __("Day Book (Tally-style) — today's General Ledger"),
-	action: () => {
-		const today = frappe.datetime.get_today();
-		frappe.set_route("query-report", "General Ledger", {
-			company: frappe.defaults.get_default("company"),
-			from_date: today,
-			to_date: today,
-		});
-	},
-});
+bind_shortcuts(
+	Object.fromEntries(
+		Object.entries(VOUCHER_SHORTCUTS).map(([kind, description]) => [
+			kind,
+			{ description, run: () => open_or_switch_voucher(kind) },
+		])
+	)
+);
 
 // Gateway-of-Tally-style single-key navigation, matching the bold letter shown
 // against each row in the workspace's center menu (setup_workspace.py's

@@ -221,7 +221,7 @@
   "property": "description",
   "property_type": "Small Text",
   "row_name": null,
-  "value": "Choose 'Receive' for Tally's Receipt voucher (F6, now Alt+I here), or 'Pay' for Tally's Payment voucher (F5, now Alt+O here)."
+  "value": "Choose 'Receive' for Tally's Receipt voucher (F6), or 'Pay' for Tally's Payment voucher (F5)."
  },
  {
   "default_value": null,

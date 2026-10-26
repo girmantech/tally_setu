@@ -37,21 +37,26 @@ via Property Setters — ERPNext's own doctype files are never touched.
 
 Currently supported shortcuts:
 
-| Shortcut | Opens | In Tally, this was |
-|---|---|---|
-| `Alt+O` | Quick Payment | `F5` |
-| `Alt+I` | Quick Receipt | `F6` |
-| `Alt+C` | Quick Contra (cash/bank transfer) | `F4` |
-| `Alt+J` | Quick Journal | `F7` |
-| `Alt+S` | Quick Sales voucher (single item line) | `F8` |
-| `Alt+P` | Quick Purchase voucher (single item line) | `F9` |
-| `Alt+D` | Day Book (today's General Ledger) | `Alt+F2` |
-| `Shift+/` (`?`) | Full keyboard shortcut list (built into Frappe) | — |
+| Shortcut | Opens |
+|---|---|
+| `F4` | Quick Contra (cash/bank transfer) |
+| `F5` | Quick Payment |
+| `F6` | Quick Receipt |
+| `F7` | Quick Journal |
+| `F8` | Quick Sales voucher (single item line) |
+| `F9` | Quick Purchase voucher (single item line) |
+| `Shift+/` (`?`) | Full keyboard shortcut list (built into Frappe) |
 
-These use `Option+letter` rather than F-keys — chosen for reliable cross-platform
-testing (no Fn-key fuss on Mac); the intent is to move to Tally-authentic F-keys
-once that's confirmed reliable across browsers — see the comments in
-`tally_setu/public/js/tally_setu.bundle.js`.
+These are the same keys Tally uses on Windows. Day Book has no F-key in Tally —
+there it's reached with `K` from the Gateway screen, which this app's workspace
+mirrors.
+
+Which key opens which voucher is decided on the server (`tally_setu/shortcuts.py`),
+sent to the browser as `frappe.boot.tally_setu`, and bound by
+`tally_setu/public/js/shortcut_registry.js` — so no key is hardcoded in the JS.
+Each action also has a Mac-friendly `Alt+letter` alternative (Mac F-keys need Fn
+held down) defined next to its F-key, ready to be selected from the upcoming
+settings page.
 
 Separately, real Tally also lets you press a bare letter (no modifier) to jump
 straight to a menu item while looking at the Gateway of Tally screen — the

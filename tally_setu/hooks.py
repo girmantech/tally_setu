@@ -28,6 +28,11 @@ app_license = "mit"
 # app_include_css = "/assets/quick_entry/css/quick_entry.css"
 app_include_js = ["tally_setu.bundle.js"]
 
+# Boot
+# ------------------
+# Adds frappe.boot.tally_setu (resolved keyboard shortcuts) to the Desk's boot data
+boot_session = "tally_setu.boot.boot_session"
+
 # Fixtures
 # ------------------
 # Property Setters that add Tally-mapping help text to standard ERPNext fields

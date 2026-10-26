@@ -1,3 +1,5 @@
+import { get_key_label } from "./shortcut_registry";
+
 const KIND_LABEL = {
 	pay: __("Payment"),
 	receive: __("Receipt"),
@@ -5,17 +7,6 @@ const KIND_LABEL = {
 	journal: __("Journal"),
 	sales: __("Sales"),
 	purchase: __("Purchase"),
-};
-
-// NOTE: reflects the temporary Alt+<letter> test bindings — update alongside
-// tally_setu.bundle.js if you switch back to Tally-authentic F-keys.
-const KIND_SHORTCUT = {
-	pay: "Alt+O",
-	receive: "Alt+I",
-	contra: "Alt+C",
-	journal: "Alt+J",
-	sales: "Alt+S",
-	purchase: "Alt+P",
 };
 
 const KIND_FIRST_FIELD = {
@@ -66,7 +57,11 @@ export class QuickVoucherDialog {
 	}
 
 	make_dialog() {
-		const title = __("Quick {0} ({1})", [KIND_LABEL[this.kind], KIND_SHORTCUT[this.kind]]);
+		// Shows whichever key the voucher is currently mapped to, if any.
+		const key = get_key_label(this.kind);
+		const title = key
+			? __("Quick {0} ({1})", [KIND_LABEL[this.kind], key])
+			: __("Quick {0}", [KIND_LABEL[this.kind]]);
 
 		this.dialog = new frappe.ui.Dialog({
 			title,
