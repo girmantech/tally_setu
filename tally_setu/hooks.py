@@ -97,7 +97,8 @@ fixtures = [{"doctype": "Property Setter", "filters": [["module", "=", "Tally Se
 # ------------
 
 # before_install = "quick_entry.install.before_install"
-# after_install = "quick_entry.install.after_install"
+after_install = "tally_setu.install.ensure_settings_rows"
+after_migrate = "tally_setu.install.ensure_settings_rows"
 
 # Uninstallation
 # ------------

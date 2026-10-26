@@ -1,5 +1,7 @@
 import { QuickVoucherDialog } from "./quick_voucher_dialog";
-import { bind_shortcuts } from "./shortcut_registry";
+import { bind_shortcuts, find_conflict } from "./shortcut_registry";
+import { setup_gateway } from "./gateway";
+import { watch_workspace_keys } from "./workspace_keys";
 
 // frappe.ui.keys.key_map only maps keyCodes up to F5 (112-116) out of the box.
 // Tally's voucher keys run to F9, and the settings page offers up to F12, so
@@ -40,67 +42,29 @@ const VOUCHER_SHORTCUTS = {
 	purchase: __("Quick Purchase voucher (Tally-style)"),
 };
 
-bind_shortcuts(
-	Object.fromEntries(
-		Object.entries(VOUCHER_SHORTCUTS).map(([kind, description]) => [
-			kind,
-			{ description, run: () => open_or_switch_voucher(kind) },
-		])
-	)
+const VOUCHER_HANDLERS = Object.fromEntries(
+	Object.entries(VOUCHER_SHORTCUTS).map(([kind, description]) => [
+		kind,
+		{ description, run: () => open_or_switch_voucher(kind) },
+	])
 );
 
-// Gateway-of-Tally-style single-key navigation, matching the bold letter shown
-// against each row in the workspace's center menu (setup_workspace.py's
-// GATEWAY_SHORTCUTS — keep both tables in sync by hand, they can't literally
-// share code across Python/JS). Real Tally only honours these bare letters
-// while you're looking at the Gateway screen itself, not the whole app, and
-// deliberately no `ignore_inputs` here (left at its default false) so typing
-// in any field — including the navbar search — is never hijacked; the
-// `condition` below scopes it further, to just this one workspace route.
-const on_gateway_page = () =>
-	frappe.session.user !== "Guest" &&
-	frappe.get_route()[0] === "Workspaces" &&
-	frappe.get_route()[1] === "Tally Setu";
+bind_shortcuts(VOUCHER_HANDLERS);
 
-const GATEWAY_SHORTCUTS = [
-	["c", "Customer", ["customer"]],
-	["u", "Supplier", ["supplier"]],
-	["i", "Item", ["item"]],
-	["h", "Chart of Accounts", ["account", "view", "tree"]],
-	["q", "Quotation", ["quotation"]],
-	["o", "Sales Order", ["sales-order"]],
-	["s", "Sales Invoice", ["sales-invoice"]],
-	["r", "Purchase Order", ["purchase-order"]],
-	["p", "Purchase Invoice", ["purchase-invoice"]],
-	["d", "Day Book (General Ledger)", ["query-report", "General Ledger"]],
-	["b", "Balance Sheet", ["query-report", "Balance Sheet"]],
-	["l", "Profit and Loss Statement", ["query-report", "Profit and Loss Statement"]],
-];
+// Keep the keys written on the Tally Setu workspace in step with the settings.
+watch_workspace_keys();
 
-GATEWAY_SHORTCUTS.forEach(([letter, label, route]) => {
-	frappe.ui.keys.add_shortcut({
-		shortcut: letter,
-		condition: on_gateway_page,
-		description: __("Gateway of Tally: {0}", [label]),
-		action: () => frappe.set_route(...route),
-	});
-});
+// Used by the Tally Setu Settings form: rebind() applies a saved change in this
+// tab at once instead of after a reload, find_conflict() warns about a key the
+// Desk already uses.
+frappe.tally_setu = {
+	rebind(shortcuts) {
+		frappe.boot.tally_setu = { shortcuts };
+		bind_shortcuts(VOUCHER_HANDLERS);
+	},
+	find_conflict,
+};
 
-// Frappe's own Workspace view registers EVERY letter a-z as a page-scoped
-// "start typing to open the search bar" shortcut, page-matched the same way
-// ours is (views/workspace/workspace.js: register_awesomebar_shortcut()) —
-// both handlers fire on the same keypress, so without this, pressing any of
-// our 12 reserved letters both navigates *and* pops open search. Strip only
-// our 12 letters' worth of that built-in binding, every time we land on this
-// workspace — leaves the other 14 letters' "type to search" behavior working
-// as normal, everywhere else it's still Frappe's default. Deferred one tick
-// so this runs after the Workspace view's own (synchronous) registration.
-frappe.router.on("change", () => {
-	const route = frappe.get_route();
-	if (route[0] !== "Workspaces" || route[1] !== "Tally Setu") return;
-	setTimeout(() => {
-		const page = frappe.container.page && frappe.container.page.page;
-		if (!page) return;
-		GATEWAY_SHORTCUTS.forEach(([letter]) => frappe.ui.keys.off(letter, page));
-	}, 0);
-});
+// Single-key navigation on the Tally Setu workspace, with Tally's own letters.
+// Vouchers (V) opens the same dialog as the F-keys.
+setup_gateway(open_or_switch_voucher);

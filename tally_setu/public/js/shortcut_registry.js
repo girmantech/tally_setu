@@ -23,6 +23,22 @@ export function get_key_label(action) {
 	return row ? format_key(row.key) : null;
 }
 
+// What else in the Desk already answers to `key`, as text for a person to read,
+// or null if nothing but us does. Lets the settings form warn about a clash
+// before it is saved — the server can't know what the browser has registered.
+export function find_conflict(key) {
+	key = key.toLowerCase();
+
+	const described = frappe.ui.keys.standard_shortcuts.find(
+		(s) => (s.shortcut || "").toLowerCase() === key && !s.tally_setu && s.description
+	);
+	if (described) return described.description;
+
+	const ours = new Set(bound.map((b) => b.handler));
+	const other = (frappe.ui.keys.handlers[key] || []).some((h) => !ours.has(h));
+	return other ? __("another shortcut") : null;
+}
+
 export function unbind_all() {
 	const standard = frappe.ui.keys.standard_shortcuts;
 	bound.splice(0).forEach(({ key, handler, entry }) => {
@@ -58,7 +74,13 @@ export function bind_shortcuts(handlers) {
 		frappe.ui.keys.on(key, handler);
 
 		// Listed in Frappe's own Shift+/ shortcut help.
-		const entry = { shortcut: key, action: spec.run, description: spec.description, condition };
+		const entry = {
+			shortcut: key,
+			action: spec.run,
+			description: spec.description,
+			condition,
+			tally_setu: true, // lets find_conflict() tell ours from everyone else's
+		};
 		frappe.ui.keys.standard_shortcuts.push(entry);
 
 		bound.push({ key, handler, entry });

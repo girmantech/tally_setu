@@ -51,37 +51,64 @@ These are the same keys Tally uses on Windows. Day Book has no F-key in Tally �
 there it's reached with `K` from the Gateway screen, which this app's workspace
 mirrors.
 
+**Remapping.** Open **Tally Setu Settings** (search for it in the Desk) to change them:
+
+- **Shortcut Scheme** — `Tally (F-keys)` (the table above) or `Alt + Letter`
+  (`Alt+C/O/I/J/S/P`), for keyboards where F-keys need Fn held down, such as a Mac's.
+- **Override Key** — replace the key of a single voucher, e.g. `F10` or `Alt+R`. Click
+  the box and press the key you want rather than typing its name (`Backspace` clears
+  it); what gets saved is exactly what the browser will match.
+- **Enabled** — untick to turn a voucher's shortcut off.
+- **Reset to Defaults** (button, top of the form) — back to Tally's own keys.
+
+The keys shown on the Tally Setu workspace — its Button Bar, and the key beside each
+voucher in the menu — and in the quick-entry dialogs' titles follow these settings.
+A voucher whose shortcut is turned off shows a dash.
+
+Under the table the form says, as you edit and before you save, what a save would
+refuse and which of your keys the Desk already uses for something else (e.g. `Ctrl+S`).
+
+A key must be `F1`–`F12` (any modifiers) or `Alt` plus a letter or digit; a bare letter
+or `Ctrl+letter` would clash with typing and with the browser. `F1`, `F3`, `F11`, `F12`,
+`Alt+F4` and `Ctrl+F4` are refused as the browser's (or Tally's) own, and two vouchers
+can't share a key. Saving applies the change in your open tab immediately; other users
+get it the next time their Desk loads a page.
+
 Which key opens which voucher is decided on the server (`tally_setu/shortcuts.py`),
 sent to the browser as `frappe.boot.tally_setu`, and bound by
 `tally_setu/public/js/shortcut_registry.js` — so no key is hardcoded in the JS.
-Each action also has a Mac-friendly `Alt+letter` alternative (Mac F-keys need Fn
-held down) defined next to its F-key, ready to be selected from the upcoming
-settings page.
 
 Separately, real Tally also lets you press a bare letter (no modifier) to jump
-straight to a menu item while looking at the Gateway of Tally screen — the
-workspace's center menu carries the same convention, with the shortcut letter
-bold in each of its 12 linked rows:
+straight to a menu item while looking at the Gateway of Tally screen. The
+workspace's center menu carries the same convention, with Tally's own letters,
+shown in bold:
 
-| Key | Opens | Key | Opens |
-|---|---|---|---|
-| `C` | Customer | `R` | Purchase Order |
-| `U` | Supplier | `P` | Purchase Invoice |
-| `I` | Item | `D` | Day Book |
-| `H` | Chart of Accounts | `B` | Balance Sheet |
-| `Q` | Quotation | `L` | Profit and Loss Statement |
-| `O` | Sales Order | | |
-| `S` | Sales Invoice | | |
+| Key | Opens | In Tally |
+|---|---|---|
+| `C` | Create — asks which master (Customer, Supplier, Item, Account), then opens a new one | Create |
+| `A` | Alter — asks which master, then opens its list (Account opens the chart of accounts) | Alter |
+| `H` | Chart of Accounts | Chart of Accounts |
+| `V` | Vouchers — the quick-entry dialog on Payment; `F4`–`F9` switch the type | Vouchers |
+| `K` | Day Book (General Ledger) | Day Book |
+| `B` | Balance Sheet | Balance Sheet |
+| `P` | Profit and Loss Statement | Profit & Loss A/c |
+| `T` | Configure Shortcuts (Tally Setu Settings), in the Button Bar | — (Tally's `F12` is the browser's developer tools) |
 
-Only active on the Tally Setu workspace itself (checked via `frappe.get_route()`)
-and never while typing in any field (Frappe's own shortcut dispatcher already
-skips the handler whenever an input/textarea is focused) — so it can't misfire
-elsewhere in the Desk or hijack normal typing. Frappe's own Workspace view
-separately binds every letter a-z to "open the navbar search" on the same page;
-without extra handling both would fire on the same keypress, so
-`tally_setu.bundle.js` strips just these 12 reserved letters from that built-in
-binding on this page, leaving it untouched for every other letter and every
-other workspace.
+Tally's Gateway has more entries than this app covers — Banking `N`, Stock Summary
+`S`, Ratio Analysis `R`, Display More Reports `D`, Dashboard `O`, Quit `Q`. Those
+letters are left unused rather than given another meaning, so a letter never
+means one thing here and another in Tally. ERPNext documents Tally's Gateway has
+no key for (Quotation, Sales Order, Sales/Purchase Invoice, Purchase Order) are
+listed in the menu as plain links.
+
+Only active on the Tally Setu workspace itself (checked via `frappe.get_route()`),
+never while typing in a field (Frappe's own shortcut dispatcher already skips the
+handler whenever an input/textarea is focused), and not while a dialog is open — so
+it can't misfire elsewhere in the Desk or hijack normal typing. Frappe's own
+Workspace view separately binds every letter a-z to "open the navbar search" on the
+same page; without extra handling both would fire on the same keypress, so
+`gateway.js` strips just these reserved letters from that built-in binding on this
+page, leaving it untouched for every other letter and every other workspace.
 
 Payment/Receipt/Contra create and submit a real ERPNext Payment Entry via a
 whitelisted `create_voucher` API, reusing ERPNext's own account-resolution helpers

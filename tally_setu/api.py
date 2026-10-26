@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, nowdate
 
+from tally_setu.shortcuts import preview_settings, resolve_shortcuts
+
 
 def _get_company(company=None):
 	company = company or frappe.defaults.get_user_default("Company") or frappe.defaults.get_global_default(
@@ -10,6 +12,21 @@ def _get_company(company=None):
 	if not company:
 		frappe.throw(_("No default Company set for this user"))
 	return company
+
+
+@frappe.whitelist()
+def get_shortcuts():
+	"""The keys the Desk should currently bind — lets an open page rebind right
+	after the settings change, instead of waiting for a reload."""
+	return resolve_shortcuts()
+
+
+@frappe.whitelist()
+def check_shortcuts(scheme, shortcuts):
+	"""Errors and resulting keys for the settings form's current, unsaved values,
+	so it can warn while the admin edits instead of only when they save."""
+	frappe.has_permission("Tally Setu Settings", "write", throw=True)
+	return preview_settings(scheme, frappe.parse_json(shortcuts))
 
 
 @frappe.whitelist()
