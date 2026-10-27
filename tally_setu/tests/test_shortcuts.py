@@ -53,6 +53,7 @@ class TestDefaults(UnitTestCase):
 				"journal": "f7",
 				"sales": "f8",
 				"purchase": "f9",
+				"gateway": "alt+g",
 			},
 		)
 
@@ -66,8 +67,25 @@ class TestDefaults(UnitTestCase):
 				"journal": "alt+j",
 				"sales": "alt+s",
 				"purchase": "alt+p",
+				"gateway": "alt+g",
 			},
 		)
+
+	def test_gateway_creates_nothing_so_needs_no_document_permission(self):
+		gateway = next(s for s in resolve_shortcuts(settings()) if s["action"] == "gateway")
+
+		self.assertIsNone(gateway["doctype"])
+
+	def test_gateway_key_can_be_remapped_or_switched_off_like_any_other(self):
+		self.assertEqual(effective_keys(settings(Gateway=("Alt+H", 1)))["gateway"], "alt+h")
+		self.assertNotIn("gateway", keys(resolve_shortcuts(settings(Gateway=("", 0)))))
+
+	def test_every_action_has_a_handler_in_the_bundle(self):
+		js = (APP_DIR / "public" / "js" / "tally_setu.bundle.js").read_text()
+
+		for action in ACTIONS:
+			name = action["action"]
+			self.assertRegex(js, rf"(\b{name}:|VOUCHER_HANDLERS\.{name}\b)", name)
 
 	def test_no_settings_means_defaults(self):
 		self.assertEqual(effective_keys(None)["pay"], "f5")

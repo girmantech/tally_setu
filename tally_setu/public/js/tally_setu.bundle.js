@@ -1,6 +1,7 @@
 import { QuickVoucherDialog } from "./quick_voucher_dialog";
 import { bind_shortcuts, find_conflict } from "./shortcut_registry";
 import { setup_gateway } from "./gateway";
+import { setup_shortcut_forms } from "./shortcut_form";
 import { watch_workspace } from "./workspace_live";
 
 // frappe.ui.keys.key_map only maps keyCodes up to F5 (112-116) out of the box.
@@ -49,6 +50,18 @@ const VOUCHER_HANDLERS = Object.fromEntries(
 	])
 );
 
+// Go back to the Tally Setu workspace from wherever you are, closing a voucher
+// dialog that is open (it would otherwise stay over the page you leave).
+VOUCHER_HANDLERS.gateway = {
+	description: __("Go to the Gateway of Tally"),
+	run: () => {
+		if (active_voucher_dialog && active_voucher_dialog.dialog && active_voucher_dialog.dialog.display) {
+			active_voucher_dialog.dialog.hide();
+		}
+		frappe.set_route("tally-setu");
+	},
+};
+
 bind_shortcuts(VOUCHER_HANDLERS);
 
 // Keep what is written on the Tally Setu workspace (keys, company, date) current.
@@ -68,3 +81,6 @@ frappe.tally_setu = {
 // Single-key navigation on the Tally Setu workspace, with Tally's own letters.
 // Vouchers (V) opens the same dialog as the F-keys.
 setup_gateway(open_or_switch_voucher);
+
+// The recorder, live hints and reset button on the two shortcut settings forms.
+setup_shortcut_forms();

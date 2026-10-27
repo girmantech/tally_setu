@@ -2,7 +2,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, nowdate
 
-from tally_setu.shortcuts import preview_settings, resolve_shortcuts
+from tally_setu.shortcuts import preview_settings, preview_user_settings, resolve_for_user
 
 
 def _default_company():
@@ -18,9 +18,19 @@ def _get_company(company=None):
 
 @frappe.whitelist()
 def get_shortcuts():
-	"""The keys the Desk should currently bind — lets an open page rebind right
-	after the settings change, instead of waiting for a reload."""
-	return resolve_shortcuts()
+	"""The keys the Desk should currently bind for this user — lets an open page
+	rebind right after the settings change, instead of waiting for a reload."""
+	return resolve_for_user(frappe.session.user)
+
+
+@frappe.whitelist()
+def ensure_my_shortcuts():
+	"""The name of the current user's own shortcut settings, making the record the
+	first time. Every user has at most one, named after them."""
+	user = frappe.session.user
+	if not frappe.db.exists("Tally Setu User Shortcuts", user):
+		frappe.get_doc({"doctype": "Tally Setu User Shortcuts", "user": user}).insert()
+	return user
 
 
 @frappe.whitelist()
@@ -53,6 +63,13 @@ def check_shortcuts(scheme, shortcuts):
 	so it can warn while the admin edits instead of only when they save."""
 	frappe.has_permission("Tally Setu Settings", "write", throw=True)
 	return preview_settings(scheme, frappe.parse_json(shortcuts))
+
+
+@frappe.whitelist()
+def check_my_shortcuts(scheme, shortcuts):
+	"""The same for a user's own form: what their unsaved choices would resolve to
+	on top of the site's saved settings."""
+	return preview_user_settings(scheme, frappe.parse_json(shortcuts))
 
 
 @frappe.whitelist()

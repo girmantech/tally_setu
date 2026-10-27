@@ -5,6 +5,7 @@
  "engine": "InnoDB",
  "field_order": [
   "scheme",
+  "allow_user_shortcuts",
   "shortcuts",
   "key_hints"
  ],
@@ -16,6 +17,13 @@
    "label": "Shortcut Scheme",
    "options": "Tally (F-keys)\nAlt + Letter",
    "reqd": 1
+  },
+  {
+   "default": "1",
+   "description": "Each user can choose their own scheme and keys under Configure Shortcuts. Untick to give everyone the keys below. A voucher switched off below stays off for everyone.",
+   "fieldname": "allow_user_shortcuts",
+   "fieldtype": "Check",
+   "label": "Let Users Set Their Own Shortcuts"
   },
   {
    "description": "To replace a voucher's key, click its Override Key box and press the key you want (Backspace clears it). Untick Enabled to turn a voucher's shortcut off.",

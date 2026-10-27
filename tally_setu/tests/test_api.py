@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -206,3 +207,83 @@ class TestGatewayInfo(UnitTestCase):
 
 	def test_no_company_gives_nothing_rather_than_an_error(self):
 		self.assertEqual(self.info(company=None), {})
+
+
+class TestUsersOwnShortcuts(UnitTestCase):
+	def test_get_shortcuts_gives_the_current_users_keys(self):
+		with (
+			patch.object(api, "resolve_for_user", return_value=[{"action": "pay"}]) as resolve,
+			patch("frappe.session", SimpleNamespace(user="a@example.com")),
+		):
+			self.assertEqual(api.get_shortcuts(), [{"action": "pay"}])
+
+		resolve.assert_called_once_with("a@example.com")
+
+	def test_ensure_my_shortcuts_makes_the_record_the_first_time(self):
+		record = SimpleNamespace(insert=lambda: setattr(record, "inserted", True))
+		with (
+			patch("frappe.session", SimpleNamespace(user="a@example.com")),
+			patch("frappe.db.exists", return_value=False),
+			patch("frappe.get_doc", return_value=record) as get_doc,
+		):
+			name = api.ensure_my_shortcuts()
+
+		self.assertEqual(name, "a@example.com")
+		get_doc.assert_called_once_with({"doctype": "Tally Setu User Shortcuts", "user": "a@example.com"})
+		self.assertTrue(record.inserted)
+
+	def test_ensure_my_shortcuts_leaves_an_existing_record_alone(self):
+		with (
+			patch("frappe.session", SimpleNamespace(user="a@example.com")),
+			patch("frappe.db.exists", return_value=True),
+			patch("frappe.get_doc") as get_doc,
+		):
+			self.assertEqual(api.ensure_my_shortcuts(), "a@example.com")
+
+		get_doc.assert_not_called()
+
+	def test_check_my_shortcuts_previews_the_users_unsaved_values(self):
+		rows = [{"action": "Payment", "shortcut": "F10", "enabled": 1}]
+		with patch.object(api, "preview_user_settings", return_value={"errors": []}) as preview:
+			result = api.check_my_shortcuts("Alt + Letter", json.dumps(rows))
+
+		self.assertEqual(result, {"errors": []})
+		preview.assert_called_once_with("Alt + Letter", rows)
+
+
+class TestBoot(UnitTestCase):
+	def test_boot_data_holds_this_users_keys(self):
+		from tally_setu import boot
+
+		bootinfo = SimpleNamespace()
+		with (
+			patch("frappe.session", SimpleNamespace(user="a@example.com")),
+			patch.object(boot, "resolve_for_user", return_value=[{"action": "pay", "key": "f2"}]) as resolve,
+		):
+			boot.boot_session(bootinfo)
+
+		resolve.assert_called_once_with("a@example.com")
+		self.assertEqual(bootinfo.tally_setu, {"shortcuts": [{"action": "pay", "key": "f2"}]})
+
+	def test_guests_get_nothing(self):
+		from tally_setu import boot
+
+		bootinfo = SimpleNamespace()
+		with patch("frappe.session", SimpleNamespace(user="Guest")):
+			boot.boot_session(bootinfo)
+
+		self.assertFalse(hasattr(bootinfo, "tally_setu"))
+
+
+class TestMissingRecords(UnitTestCase):
+	def test_no_record_for_a_user_is_none_not_an_error(self):
+		from tally_setu.shortcuts import get_user_settings
+
+		with patch("frappe.get_cached_doc", side_effect=frappe.DoesNotExistError):
+			self.assertIsNone(get_user_settings("nobody@example.com"))
+
+	def test_a_site_that_has_not_migrated_yet_is_none_not_an_error(self):
+		from tally_setu.shortcuts import get_user_settings
+
+		with patch("frappe.get_cached_doc", side_effect=ImportError):
+			self.assertIsNone(get_user_settings("a@example.com"))

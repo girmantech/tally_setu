@@ -46,24 +46,44 @@ Currently supported shortcuts:
 | `F7` | Quick Journal |
 | `F8` | Quick Sales voucher (single item line) |
 | `F9` | Quick Purchase voucher (single item line) |
+| `Alt+G` | Go to the Gateway of Tally (this app's workspace) from anywhere in the Desk |
 | `Shift+/` (`?`) | Full keyboard shortcut list (built into Frappe) |
 
-These are the same keys Tally uses on Windows. Day Book has no F-key in Tally —
-there it's reached with `K` from the Gateway screen, which this app's workspace
-mirrors.
+The F-keys are the same keys Tally uses on Windows, and `Alt+G` is Tally's own "Go To".
+Day Book has no F-key in Tally — there it's reached with `K` from the Gateway screen,
+which this app's workspace mirrors. Tally Setu also has its own icon on the Desk home
+screen, opening the workspace with a sidebar of vouchers, reports and shortcut settings.
 
-**Remapping.** Open **Tally Setu Settings** (search for it in the Desk) to change them:
+**Remapping.** Keys are set in two places, and the second sits on top of the first:
+
+- **Tally Setu Settings** (an admin; search for it in the Desk) sets the site's keys.
+- **Configure Shortcuts** (everyone; press `T` on the Tally Setu workspace, or use the link
+  in its Button Bar) is a person's own choices. It opens *My Shortcuts*, made the first
+  time, with a **Site Defaults** button back to the first for anyone who may open it.
+
+Both forms have the same fields:
 
 - **Shortcut Scheme** — `Tally (F-keys)` (the table above) or `Alt + Letter`
-  (`Alt+C/O/I/J/S/P`), for keyboards where F-keys need Fn held down, such as a Mac's.
+  (`Alt+C/O/I/J/S/P`), for keyboards where F-keys need Fn held down, such as a Mac's. A
+  person can leave theirs blank to use the site's.
 - **Override Key** — replace the key of a single voucher, e.g. `F10` or `Alt+R`. Click
   the box and press the key you want rather than typing its name (`Backspace` clears
   it); what gets saved is exactly what the browser will match.
 - **Enabled** — untick to turn a voucher's shortcut off.
-- **Reset to Defaults** (button, top of the form) — back to Tally's own keys.
+- **Reset to Defaults** (button, top of the form) — back to Tally's own keys; on a
+  person's form, **Use Site Defaults** drops their choices.
+
+A person's key for a voucher is, in order: their own override, else their own scheme's
+key (which replaces the site's overrides too, as their whole base set), else the site's
+override, else the site's scheme. Two rules protect the site: **a voucher an admin
+switches off stays off for everyone**, and the admin can untick **Let Users Set Their
+Own Shortcuts** on the site settings to give everyone the site's keys. If the site's
+keys later change so that someone's choices would put two vouchers on one key, that
+person's choices are ignored until they fix them, instead of both vouchers binding
+to the key.
 
 The keys shown on the Tally Setu workspace — its Button Bar, and the key beside each
-voucher in the menu — and in the quick-entry dialogs' titles follow these settings.
+voucher in the menu — and in the quick-entry dialogs' titles are the current user's own.
 A voucher whose shortcut is turned off shows a dash.
 
 Under the table the form says, as you edit and before you save, what a save would
@@ -72,8 +92,9 @@ refuse and which of your keys the Desk already uses for something else (e.g. `Ct
 A key must be `F1`–`F12` (any modifiers) or `Alt` plus a letter or digit; a bare letter
 or `Ctrl+letter` would clash with typing and with the browser. `F1`, `F3`, `F11`, `F12`,
 `Alt+F4` and `Ctrl+F4` are refused as the browser's (or Tally's) own, and two vouchers
-can't share a key. Saving applies the change in your open tab immediately; other users
-get it the next time their Desk loads a page.
+can't share a key. Saving applies the change in your open tab immediately. A change to
+the site's keys reaches everyone at their next page load, and a person's own change
+affects only them.
 
 Which key opens which voucher is decided on the server (`tally_setu/shortcuts.py`),
 sent to the browser as `frappe.boot.tally_setu`, and bound by
@@ -93,7 +114,7 @@ shown in bold:
 | `K` | Day Book (General Ledger) | Day Book |
 | `B` | Balance Sheet | Balance Sheet |
 | `P` | Profit and Loss Statement | Profit & Loss A/c |
-| `T` | Configure Shortcuts (Tally Setu Settings), in the Button Bar | — (Tally's `F12` is the browser's developer tools) |
+| `T` | Configure Shortcuts (your own shortcut settings), in the Button Bar | — (Tally's `F12` is the browser's developer tools) |
 
 Tally's Gateway has more entries than this app covers — Banking `N`, Stock Summary
 `S`, Ratio Analysis `R`, Display More Reports `D`, Dashboard `O`, Quit `Q`. Those

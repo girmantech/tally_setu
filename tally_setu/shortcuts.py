@@ -4,9 +4,21 @@ Python and the browser can't share code, so the server decides the final key
 for every action and ships it to the page via boot_session (see boot.py). The
 JS never hardcodes a key — it binds whatever it receives.
 
-The final key for an action is, in order: the admin's override from Tally Setu
-Settings, else the key of the chosen scheme, and nothing at all if the admin
-disabled the action.
+The final key for an action comes from up to two sets of settings, the site's
+(Tally Setu Settings, set by an admin) and the user's own (Tally Setu User
+Shortcuts). In order:
+
+1. Nothing at all if the admin or the user switched the action off. The admin's
+   switch wins: a user can't turn back on what the site turned off.
+2. The user's override key for that action.
+3. The key of the user's own scheme, if they picked one. That replaces the
+   site's overrides too: it is their whole base set, not a patch on the admin's.
+4. The site's override key for that action.
+5. The key of the site's scheme.
+
+An admin can lock the user layer off (`allow_user_shortcuts`), and the user layer
+is also dropped for a user whose choices would put two vouchers on one key, so a
+change to the site's keys can never leave someone with a broken set.
 """
 
 import re
@@ -55,6 +67,10 @@ ACTIONS = (
 		"tally_key": "f9",
 		"alt_key": "alt+p",
 	},
+	# Not a voucher: jumps to the Tally Setu workspace from anywhere in the Desk. Alt+G
+	# is Tally's own "Go To", so it is the same key in both schemes, and with no
+	# document to create it needs no permission to bind.
+	{"action": "gateway", "label": "Gateway", "doctype": None, "tally_key": "alt+g", "alt_key": "alt+g"},
 )
 
 # Scheme label (the `scheme` Select's options) -> the ACTIONS column it reads.
@@ -133,26 +149,60 @@ def get_settings():
 		return None
 
 
-def effective_keys(settings=None):
-	"""{action id: key, or None if disabled} for the given settings (None = all defaults)."""
-	scheme = SCHEMES.get(getattr(settings, "scheme", None), SCHEMES[DEFAULT_SCHEME])
-	rows = {row.action: row for row in (getattr(settings, "shortcuts", None) or [])}
+def get_user_settings(user):
+	"""The user's own Tally Setu User Shortcuts doc, or None if they have none (yet)."""
+	try:
+		return frappe.get_cached_doc("Tally Setu User Shortcuts", user)
+	except frappe.DoesNotExistError, ImportError:
+		return None
+
+
+def user_layer_allowed(settings):
+	"""Whether users may set their own shortcuts. A site that has never saved the
+	setting (it was added after the settings record was first made) allows it."""
+	value = getattr(settings, "allow_user_shortcuts", None)
+	return True if value is None else bool(cint(value))
+
+
+def _rows(settings):
+	return {row.action: row for row in (getattr(settings, "shortcuts", None) or [])}
+
+
+def effective_keys(settings=None, user_settings=None):
+	"""{action id: key, or None if switched off} for the site's settings and,
+	optionally, one user's (None for either = nothing set at that level)."""
+	if not user_layer_allowed(settings):
+		user_settings = None
+
+	site_scheme = SCHEMES.get(getattr(settings, "scheme", None), SCHEMES[DEFAULT_SCHEME])
+	user_scheme = SCHEMES.get(getattr(user_settings, "scheme", None))  # blank = same as the site
+	site_rows, user_rows = _rows(settings), _rows(user_settings)
 
 	keys = {}
 	for action in ACTIONS:
-		row = rows.get(action["label"])
-		if row and not row.enabled:
+		site_row = site_rows.get(action["label"])
+		user_row = user_rows.get(action["label"])
+
+		if (site_row and not site_row.enabled) or (user_row and not user_row.enabled):
 			keys[action["action"]] = None
+			continue
+
+		user_key = normalize_key(user_row.shortcut) if user_row else ""
+		site_key = normalize_key(site_row.shortcut) if site_row else ""
+
+		if user_key:
+			keys[action["action"]] = user_key
+		elif user_scheme:
+			keys[action["action"]] = action[user_scheme]
 		else:
-			keys[action["action"]] = (row and normalize_key(row.shortcut)) or action[scheme]
+			keys[action["action"]] = site_key or action[site_scheme]
 	return keys
 
 
-def get_errors(settings):
-	"""Every reason these settings can't be saved, as a list of messages."""
+def key_errors(keys):
+	"""Every reason this set of keys can't be used, as a list of messages."""
 	errors = []
 	seen = {}
-	keys = effective_keys(settings)
 
 	for action in ACTIONS:
 		key = keys[action["action"]]
@@ -170,14 +220,14 @@ def get_errors(settings):
 	return errors
 
 
-def preview_settings(scheme, rows):
-	"""What the settings form would resolve to, from its current unsaved values.
+def get_errors(settings, user_settings=None):
+	"""Every reason these settings can't be saved, as a list of messages."""
+	return key_errors(effective_keys(settings, user_settings))
 
-	`rows` are the form's table rows as dicts ({"action", "shortcut", "enabled"}).
-	Lets the form show the same errors a save would raise, as the admin types,
-	without the JS repeating any of the key rules.
-	"""
-	settings = SimpleNamespace(
+
+def _form_values(scheme, rows):
+	"""The settings form's current, unsaved values as an object effective_keys() can read."""
+	return SimpleNamespace(
 		scheme=scheme,
 		shortcuts=[
 			SimpleNamespace(
@@ -189,9 +239,13 @@ def preview_settings(scheme, rows):
 		],
 	)
 
-	keys = effective_keys(settings)
+
+def _preview(settings, user_settings=None):
+	keys = effective_keys(settings, user_settings)
+	site_rows = _rows(settings)
+
 	return {
-		"errors": get_errors(settings),
+		"errors": get_errors(settings, user_settings),
 		"keys": [
 			{
 				"label": a["label"],
@@ -200,22 +254,85 @@ def preview_settings(scheme, rows):
 			}
 			for a in ACTIONS
 		],
+		# Only meaningful when previewing a user's settings: the admin has locked the
+		# user layer off, or has switched these vouchers off for everyone.
+		"locked": user_settings is not None and not user_layer_allowed(settings),
+		"admin_off": (
+			[a["label"] for a in ACTIONS if a["label"] in site_rows and not site_rows[a["label"]].enabled]
+			if user_settings is not None
+			else []
+		),
 	}
 
 
-def resolve_shortcuts(settings=None):
+def preview_settings(scheme, rows):
+	"""What the site settings form would resolve to, from its current unsaved values.
+
+	`rows` are the form's table rows as dicts ({"action", "shortcut", "enabled"}).
+	Lets the form show the same errors a save would raise, as the admin types,
+	without the JS repeating any of the key rules.
+	"""
+	return _preview(_form_values(scheme, rows))
+
+
+def preview_user_settings(scheme, rows):
+	"""The same for a user's own form, on top of the site's saved settings."""
+	return _preview(get_settings(), _form_values(scheme, rows))
+
+
+def resolve_shortcuts(settings=None, user_settings=None):
 	"""The shortcut every enabled action should currently be bound to.
 
 	Returns [{"action", "doctype", "key"}, ...] in ACTIONS order. `doctype` is
 	the document the action creates, so the browser can skip binding keys the
-	user has no permission to use. Reads the saved settings unless given some.
+	user has no permission to use. Reads the saved site settings unless given some.
 	"""
 	if settings is None:
 		settings = get_settings()
 
-	keys = effective_keys(settings)
+	keys = effective_keys(settings, user_settings)
+
+	# A clash only the user layer could have made (say the admin later gave another
+	# voucher the key the user had picked): drop the user layer rather than bind
+	# two vouchers to one key.
+	if user_settings is not None and key_errors(keys):
+		keys = effective_keys(settings)
+
 	return [
 		{"action": a["action"], "doctype": a["doctype"], "key": keys[a["action"]]}
 		for a in ACTIONS
 		if keys[a["action"]]
 	]
+
+
+def resolve_for_user(user):
+	"""resolve_shortcuts() for one user, from what is saved."""
+	return resolve_shortcuts(get_settings(), get_user_settings(user))
+
+
+def user_for_record(requested, session_user, roles):
+	"""Whose Tally Setu User Shortcuts record this is: the person making it, unless
+	a System Manager is making one for somebody else."""
+	return requested if requested and "System Manager" in roles else session_user
+
+
+def ensure_one_row_per_action(doc):
+	"""One row for each voucher, in ACTIONS order — rows can't be added or removed
+	from the form, only edited."""
+	first = {}
+	for row in doc.shortcuts:
+		if row.action in ACTION_BY_LABEL:
+			first.setdefault(row.action, row)
+
+	doc.set("shortcuts", [first[a["label"]] for a in ACTIONS if a["label"] in first])
+	for action in ACTIONS:
+		if action["label"] not in first:
+			doc.append("shortcuts", {"action": action["label"], "enabled": 1})
+
+
+def set_keys_in_use(doc, keys):
+	"""Fill the read-only 'Key In Use' column with what the browser will bind."""
+	for row in doc.shortcuts:
+		action = ACTION_BY_LABEL.get(row.action)
+		key = action and keys[action["action"]]
+		row.effective_shortcut = display_key(key) if key else ""

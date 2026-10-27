@@ -116,11 +116,16 @@ export function setup_gateway(open_voucher) {
 			go: ["query-report", "Profit and Loss Statement"],
 		},
 		// Tally's F12 "Configure" — F12 itself is the browser's developer tools.
+		// Opens the user's own shortcut settings (made the first time), not the
+		// site's, which an admin reaches from there.
 		{
 			letter: "t",
 			id: "configure",
 			label: "Configure Shortcuts",
-			go: ["tally-setu-settings"],
+			go: () =>
+				frappe
+					.xcall("tally_setu.api.ensure_my_shortcuts")
+					.then((name) => frappe.set_route("Form", "Tally Setu User Shortcuts", name)),
 		},
 	];
 

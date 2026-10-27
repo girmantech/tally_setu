@@ -59,8 +59,10 @@ export function bind_shortcuts(handlers) {
 		const spec = handlers[action];
 		if (!spec) return;
 
+		// An action with no doctype (going to the Gateway) creates nothing, so
+		// there is no permission to check.
 		const condition = () =>
-			frappe.session.user !== "Guest" && frappe.model.can_create(doctype);
+			frappe.session.user !== "Guest" && (!doctype || frappe.model.can_create(doctype));
 
 		// Same contract as add_shortcut(..., ignore_inputs: true): fires even
 		// while a field is focused, which is what lets a voucher key switch

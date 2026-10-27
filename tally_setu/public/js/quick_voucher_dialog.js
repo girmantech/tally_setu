@@ -49,6 +49,8 @@ export class QuickVoucherDialog {
 		if (this.dialog) {
 			// Tally lets you change voucher type mid-entry without losing your
 			// place; swap the dialog in place instead of closing then reopening.
+			// The dialog is made without animation (see make_dialog), so hide()
+			// finishes at once and takes its backdrop with it before we remove it.
 			this.dialog.hide();
 			this.dialog.$wrapper.remove();
 		}
@@ -65,6 +67,12 @@ export class QuickVoucherDialog {
 
 		this.dialog = new frappe.ui.Dialog({
 			title,
+			// Bootstrap finishes hiding a fading modal (removing its backdrop and
+			// the page's scroll lock) only when its transition ends, and ignores a
+			// hide() while one is still running. Switching voucher type hides one
+			// dialog and shows the next straight away, so with the fade the old
+			// backdrop was left over the page and the Desk stayed greyed out.
+			animate: false,
 			fields: this.get_fields(),
 			primary_action_label: __("Create {0}", [KIND_LABEL[this.kind]]),
 			primary_action: () => this.submit(),
