@@ -1,7 +1,7 @@
 import { QuickVoucherDialog } from "./quick_voucher_dialog";
 import { bind_shortcuts, find_conflict } from "./shortcut_registry";
 import { setup_gateway } from "./gateway";
-import { watch_workspace_keys } from "./workspace_keys";
+import { watch_workspace } from "./workspace_live";
 
 // frappe.ui.keys.key_map only maps keyCodes up to F5 (112-116) out of the box.
 // Tally's voucher keys run to F9, and the settings page offers up to F12, so
@@ -51,8 +51,8 @@ const VOUCHER_HANDLERS = Object.fromEntries(
 
 bind_shortcuts(VOUCHER_HANDLERS);
 
-// Keep the keys written on the Tally Setu workspace in step with the settings.
-watch_workspace_keys();
+// Keep what is written on the Tally Setu workspace (keys, company, date) current.
+watch_workspace();
 
 // Used by the Tally Setu Settings form: rebind() applies a saved change in this
 // tab at once instead of after a reload, find_conflict() warns about a key the

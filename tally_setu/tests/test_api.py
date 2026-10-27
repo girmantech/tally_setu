@@ -1,6 +1,8 @@
+from datetime import date
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import frappe
 from frappe.tests import UnitTestCase
 
 from tally_setu import api
@@ -139,3 +141,68 @@ class TestNoMadeUpReferences(ApiTestCase):
 
 		self.assertFalse(getattr(self.doc, "bill_no", None))
 		self.assertFalse(getattr(self.doc, "cheque_no", None))
+
+
+class TestCompanyChoice(UnitTestCase):
+	def test_explicit_company_wins(self):
+		with patch("frappe.defaults.get_user_default", return_value="User Co"):
+			self.assertEqual(api._get_company("Given Co"), "Given Co")
+
+	def test_falls_back_to_the_users_default_then_the_global_one(self):
+		with (
+			patch("frappe.defaults.get_user_default", return_value=None),
+			patch("frappe.defaults.get_global_default", return_value="Global Co"),
+		):
+			self.assertEqual(api._get_company(), "Global Co")
+
+		with patch("frappe.defaults.get_user_default", return_value="User Co"):
+			self.assertEqual(api._get_company(), "User Co")
+
+	def test_no_company_at_all_is_an_error(self):
+		with (
+			patch("frappe.defaults.get_user_default", return_value=None),
+			patch("frappe.defaults.get_global_default", return_value=None),
+			self.assertRaises(frappe.ValidationError),
+		):
+			api._get_company()
+
+
+class TestGatewayInfo(UnitTestCase):
+	"""What the workspace shows about the company on its left."""
+
+	def info(self, company="Test Co", year=None):
+		with (
+			patch.object(api, "_default_company", return_value=company),
+			patch("frappe.get_cached_value", return_value="INR"),
+			patch("erpnext.accounts.utils.get_fiscal_year", return_value=year) as get_year,
+		):
+			result = api.get_gateway_info()
+		self.get_year = get_year
+		return result
+
+	def test_company_currency_and_financial_year(self):
+		year = frappe._dict(year_start_date=date(2026, 4, 1), year_end_date=date(2027, 3, 31))
+
+		self.assertEqual(
+			self.info(year=year),
+			{
+				"company": "Test Co",
+				"currency": "INR",
+				"year_start": "2026-04-01",
+				"year_end": "2027-03-31",
+			},
+		)
+
+	def test_the_year_is_looked_up_for_that_company_without_raising_or_messaging(self):
+		self.info(year=False)
+
+		_, kwargs = self.get_year.call_args
+		self.assertEqual(kwargs["company"], "Test Co")
+		self.assertFalse(kwargs["raise_on_missing"])
+		self.assertEqual(kwargs["verbose"], 0)
+
+	def test_no_financial_year_still_gives_company_and_currency(self):
+		self.assertEqual(self.info(year=False), {"company": "Test Co", "currency": "INR"})
+
+	def test_no_company_gives_nothing_rather_than_an_error(self):
+		self.assertEqual(self.info(company=None), {})

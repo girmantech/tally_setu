@@ -16,16 +16,17 @@ pressing a different voucher-type shortcut switches it in place — same idea as
 changing voucher type mid-entry in Tally, instead of closing and reopening.
 
 **2. The "Tally Setu" Workspace.** A home screen (Desk sidebar → Tally Setu) laid
-out like Tally's own Gateway of Tally screen — three columns: company info (name,
-current fiscal period, base currency) on the left, a single sequential numbered
-menu of every master/voucher/report in the middle (Customer → Chart of Accounts →
-Selling → Buying → Accounting Vouchers → Day Book → Reports), and a "Button Bar"
-of every keyboard shortcut on the right, mirroring Tally's own F-key strip. Like
-real Tally, one letter in each of the 12 linked menu rows is bold — press that
-bare letter (no Alt) while on this page to jump straight there, same as Tally's
-own single-key Gateway navigation (e.g. **H** for Chart of Accounts, **B** for
-Balance Sheet); scoped to only this page, so it never interferes with typing
-anywhere else in the Desk. An onboarding checklist ("Tally Setu Onboarding") sits
+out like Tally's own Gateway of Tally screen — three columns: company info on the
+left (the user's default company, today's date, the financial year it falls in, and
+the company's currency, read from the site each time the page opens, not typed into
+the page), a numbered menu in the middle (Masters → Transactions → Reports, then
+the ERPNext documents Tally's Gateway has no key for), and a "Button Bar" of every
+keyboard shortcut on the right, mirroring Tally's own F-key strip. Like real Tally,
+one letter in the menu is bold — press that bare letter (no Alt) while on this page
+to jump straight there, same as Tally's own single-key Gateway navigation (e.g.
+**H** for Chart of Accounts, **B** for Balance Sheet; the full list is below);
+scoped to only this page, so it never interferes with typing anywhere else in the
+Desk. An onboarding checklist ("Tally Setu Onboarding") sits
 below, walking through Create a Ledger → Create a Stock Item →
 Sales/Purchase/Payment/Journal Voucher → Day Book, each step explaining the
 ERPNext equivalent.

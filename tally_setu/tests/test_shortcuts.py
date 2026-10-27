@@ -196,7 +196,7 @@ class TestPreview(UnitTestCase):
 
 
 class TestWorkspaceMatchesCode(UnitTestCase):
-	"""The workspace is static HTML; workspace_keys.js overwrites the key text
+	"""The workspace is static HTML; workspace_live.js overwrites the key text
 	marked up in it. Until that runs (or if boot data is missing) the HTML's own
 	text is what shows, so it must say the default keys."""
 
@@ -221,6 +221,27 @@ class TestWorkspaceMatchesCode(UnitTestCase):
 		for action, is_hint, text in markers:
 			self.assertIn(action, defaults)
 			self.assertEqual(text, f"— {defaults[action]}" if is_hint else defaults[action], action)
+
+	def info_markers(self):
+		path = DOCTYPE_DIR.parent / "workspace" / "tally_setu" / "tally_setu.json"
+		raw = json.loads(path.read_text())["content"]
+		html = " ".join(b["data"]["text"] for b in json.loads(raw) if b["type"] == "paragraph")
+		return re.findall(r"<div class='ts-info ts-field-(\w+)'>([^<]*)</div>", html), html
+
+	def test_company_details_are_markers_not_fixed_text(self):
+		markers, html = self.info_markers()
+
+		self.assertEqual(sorted(name for name, _ in markers), ["company", "currency", "date", "period"])
+		# Until the server answers the page shows a dash; any real name here would be wrong on other sites.
+		self.assertTrue(all(text == "—" for _, text in markers))
+		self.assertNotIn("Ashoka", html)
+
+	def test_every_marked_field_is_one_workspace_live_js_can_fill(self):
+		js = (APP_DIR / "public" / "js" / "workspace_live.js").read_text()
+		markers, _ = self.info_markers()
+
+		for name, _ in markers:
+			self.assertIn(f'case "{name}":', js)
 
 	def test_button_bar_lists_every_voucher(self):
 		in_button_bar = {action for action, is_hint, _ in self.markers() if not is_hint}

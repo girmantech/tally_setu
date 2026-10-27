@@ -5,10 +5,12 @@ from frappe.utils import flt, nowdate
 from tally_setu.shortcuts import preview_settings, resolve_shortcuts
 
 
+def _default_company():
+	return frappe.defaults.get_user_default("Company") or frappe.defaults.get_global_default("company")
+
+
 def _get_company(company=None):
-	company = company or frappe.defaults.get_user_default("Company") or frappe.defaults.get_global_default(
-		"company"
-	)
+	company = company or _default_company()
 	if not company:
 		frappe.throw(_("No default Company set for this user"))
 	return company
@@ -19,6 +21,30 @@ def get_shortcuts():
 	"""The keys the Desk should currently bind — lets an open page rebind right
 	after the settings change, instead of waiting for a reload."""
 	return resolve_shortcuts()
+
+
+@frappe.whitelist()
+def get_gateway_info():
+	"""What the Tally Setu workspace shows about the current company: its name,
+	currency, and the financial year today falls in. Whatever can't be worked out
+	is left out, and the page keeps its dash for it."""
+	from erpnext.accounts.utils import get_fiscal_year
+
+	company = _default_company()
+	if not company:
+		return {}
+
+	info = {
+		"company": company,
+		"currency": frappe.get_cached_value("Company", company, "default_currency"),
+	}
+
+	year = get_fiscal_year(nowdate(), company=company, as_dict=True, raise_on_missing=False, verbose=0)
+	if year:
+		info["year_start"] = str(year.year_start_date)
+		info["year_end"] = str(year.year_end_date)
+
+	return info
 
 
 @frappe.whitelist()
