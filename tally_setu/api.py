@@ -84,8 +84,12 @@ def create_voucher(
 
 	pe.paid_amount = flt(amount)
 	pe.received_amount = flt(amount)
-	pe.reference_no = reference_no or "Tally Setu"
-	pe.reference_date = posting_date or nowdate()
+	# Left blank unless given: ERPNext itself asks for a reference on a bank
+	# entry ("Reference No and Reference Date is mandatory for Bank
+	# transaction"), and a made-up one would end up in bank reconciliation.
+	if reference_no:
+		pe.reference_no = reference_no
+		pe.reference_date = posting_date or nowdate()
 	pe.remarks = remarks
 
 	pe.insert()
@@ -121,8 +125,11 @@ def create_journal_voucher(
 	je.voucher_type = "Journal Entry"
 	je.company = company
 	je.posting_date = posting_date or nowdate()
-	je.cheque_no = reference_no or "Tally Setu"
-	je.cheque_date = posting_date or nowdate()
+	# Only a "Bank Entry" needs a reference; this is a plain Journal Entry. A
+	# date without a number is refused, so the two are set together.
+	if reference_no:
+		je.cheque_no = reference_no
+		je.cheque_date = posting_date or nowdate()
 	je.user_remark = remarks
 	je.append("accounts", {"account": debit_account, "debit_in_account_currency": flt(amount)})
 	je.append("accounts", {"account": credit_account, "credit_in_account_currency": flt(amount)})
@@ -167,8 +174,16 @@ def _create_item_voucher(
 	doc.set(party_field, party)
 	doc.company = company
 	doc.posting_date = posting_date or nowdate()
+	# Without this ERPNext throws the date away and posts on today's date
+	# (TransactionBase.validate_posting_time), so a back-dated voucher would
+	# land in the wrong period.
+	doc.set_posting_time = 1
 	doc.due_date = posting_date or nowdate()
-	doc.set(reference_field, reference_no or "Tally Setu")
+	# Left blank unless given. A made-up number would break the supplier-invoice
+	# uniqueness check on the second purchase from the same supplier, and would
+	# feed a fake number into GST reconciliation.
+	if reference_no:
+		doc.set(reference_field, reference_no)
 	doc.remarks = remarks
 	doc.append("items", {"item_code": item_code, "qty": flt(qty), "rate": flt(rate)})
 

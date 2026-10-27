@@ -218,6 +218,11 @@ export class QuickVoucherDialog {
 	}
 
 	submit() {
+		// Enter on the last field calls this directly, and disable_primary_action()
+		// only stops the button, so a second Enter (or a held key) before the
+		// server replies would post the same voucher twice.
+		if (this.submitting) return;
+
 		const values = this.dialog.get_values();
 		if (!values) return;
 
@@ -279,6 +284,7 @@ export class QuickVoucherDialog {
 			};
 		}
 
+		this.submitting = true;
 		this.dialog.disable_primary_action();
 		frappe.call({
 			method,
@@ -290,6 +296,10 @@ export class QuickVoucherDialog {
 				}
 			},
 			error: () => this.dialog.enable_primary_action(),
+			// Runs whether the call worked, failed, or never got an answer.
+			always: () => {
+				this.submitting = false;
+			},
 		});
 	}
 
