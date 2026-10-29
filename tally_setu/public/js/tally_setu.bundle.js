@@ -1,6 +1,7 @@
 import { QuickVoucherDialog } from "./quick_voucher_dialog";
 import { bind_shortcuts, find_conflict } from "./shortcut_registry";
 import { setup_gateway } from "./gateway";
+import { setup_gateway_menu } from "./gateway_menu";
 import { setup_shortcut_forms } from "./shortcut_form";
 import { watch_workspace } from "./workspace_live";
 
@@ -55,9 +56,7 @@ const VOUCHER_HANDLERS = Object.fromEntries(
 VOUCHER_HANDLERS.gateway = {
 	description: __("Go to the Gateway of Tally"),
 	run: () => {
-		if (active_voucher_dialog && active_voucher_dialog.dialog && active_voucher_dialog.dialog.display) {
-			active_voucher_dialog.dialog.hide();
-		}
+		if (active_voucher_dialog?.dialog?.display) active_voucher_dialog.dialog.hide();
 		frappe.set_route("tally-setu");
 	},
 };
@@ -81,6 +80,9 @@ frappe.tally_setu = {
 // Single-key navigation on the Tally Setu workspace, with Tally's own letters.
 // Vouchers (V) opens the same dialog as the F-keys.
 setup_gateway(open_or_switch_voucher);
+
+// The highlighted row on that menu: arrow keys to move, Enter to open.
+setup_gateway_menu();
 
 // The recorder, live hints and reset button on the two shortcut settings forms.
 setup_shortcut_forms();

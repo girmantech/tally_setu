@@ -87,7 +87,18 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
-   "label": "Day Book (General Ledger)",
+   "label": "Day Book",
+   "link_to": "Day Book",
+   "link_type": "Report",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "General Ledger",
    "link_to": "General Ledger",
    "link_type": "Report",
    "show_arrow": 0,
@@ -159,7 +170,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-27 18:00:00.000000",
+ "modified": "2026-10-29 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Tally Setu",
  "name": "Tally Setu",

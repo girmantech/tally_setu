@@ -34,6 +34,13 @@ class TestDeskEntry(UnitTestCase):
 		self.assertEqual((first["type"], first["link_type"]), ("Link", "Workspace"))
 		self.assertEqual(first["link_to"], workspace["name"])
 
+	def test_sidebar_links_the_day_book(self):
+		sidebar = load("workspace_sidebar", "tally_setu.json")
+		report = load("tally_setu", "report", "day_book", "day_book.json")
+
+		linked = {i["link_to"] for i in sidebar["items"] if i.get("link_type") == "Report"}
+		self.assertIn(report["name"], linked)
+
 	def test_sidebar_links_name_what_they_open(self):
 		sidebar = load("workspace_sidebar", "tally_setu.json")
 

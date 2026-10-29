@@ -25,7 +25,7 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/quick_entry/css/quick_entry.css"
+app_include_css = ["/assets/tally_setu/css/gateway.css"]
 app_include_js = ["tally_setu.bundle.js"]
 
 # Boot

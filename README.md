@@ -19,14 +19,17 @@ changing voucher type mid-entry in Tally, instead of closing and reopening.
 out like Tally's own Gateway of Tally screen — three columns: company info on the
 left (the user's default company, today's date, the financial year it falls in, and
 the company's currency, read from the site each time the page opens, not typed into
-the page), a numbered menu in the middle (Masters → Transactions → Reports, then
+the page), a menu card in the middle (Masters → Transactions → Reports, then
 the ERPNext documents Tally's Gateway has no key for), and a "Button Bar" of every
 keyboard shortcut on the right, mirroring Tally's own F-key strip. Like real Tally,
 one letter in the menu is bold — press that bare letter (no Alt) while on this page
 to jump straight there, same as Tally's own single-key Gateway navigation (e.g.
 **H** for Chart of Accounts, **B** for Balance Sheet; the full list is below);
 scoped to only this page, so it never interferes with typing anywhere else in the
-Desk. An onboarding checklist ("Tally Setu Onboarding") sits
+Desk. The menu also has a highlighted row, as in Tally: **↑ ↓** move it (wrapping at
+the ends), **Enter** opens it, and the mouse or Tab moves it too. It starts on
+Vouchers, and is back on the row you left when you return to the page. The arrow
+keys and Enter do nothing while you are typing in a field or a dialog is open. An onboarding checklist ("Tally Setu Onboarding") sits
 below, walking through Create a Ledger → Create a Stock Item →
 Sales/Purchase/Payment/Journal Voucher → Day Book, each step explaining the
 ERPNext equivalent.
@@ -111,10 +114,17 @@ shown in bold:
 | `A` | Alter — asks which master, then opens its list (Account opens the chart of accounts) | Alter |
 | `H` | Chart of Accounts | Chart of Accounts |
 | `V` | Vouchers — the quick-entry dialog on Payment; `F4`–`F9` switch the type | Vouchers |
-| `K` | Day Book (General Ledger) | Day Book |
+| `K` | Day Book — one line per voucher, laid out like Tally's (see below) | Day Book |
 | `B` | Balance Sheet | Balance Sheet |
 | `P` | Profit and Loss Statement | Profit & Loss A/c |
 | `T` | Configure Shortcuts (your own shortcut settings), in the Button Bar | — (Tally's `F12` is the browser's developer tools) |
+
+**Day Book** is a report of its own (`tally_setu/tally_setu/report/day_book`), built from
+the ledger the way Tally lays it out: *Date, Particulars, Vch Type, Vch No., Debit,
+Credit*, one line per voucher. Particulars is the party (or, with no party, the account
+debited, with "(as per details)" when there are several), and the amount sits on that
+side. It opens on today; set the dates, company or a voucher type in the filters. Only
+submitted, uncancelled vouchers appear, since that is what reaches the ledger.
 
 Tally's Gateway has more entries than this app covers — Banking `N`, Stock Summary
 `S`, Ratio Analysis `R`, Display More Reports `D`, Dashboard `O`, Quit `Q`. Those

@@ -292,6 +292,28 @@ class TestGatewayMatchesWorkspace(UnitTestCase):
 
 		self.assertEqual(bound, TALLY_GATEWAY_LETTERS)
 
+	def test_every_menu_entry_is_a_row_the_arrow_keys_can_reach(self):
+		html = self.menu_html()
+
+		anchors = re.findall(r"<a ([^>]*)>", html)
+		self.assertTrue(anchors)
+		for attrs in anchors:
+			self.assertIn("ts-gw-item", attrs)
+
+	def test_the_row_highlighted_first_exists(self):
+		# gateway_menu.js starts on this row (Tally's Vouchers).
+		js = (APP_DIR / "public" / "js" / "gateway_menu.js").read_text()
+		default = re.search(r'DEFAULT_ROW = "\.(ts-go-[a-z-]+)"', js).group(1)
+
+		self.assertIn(default, self.menu_html())
+
+	def test_the_card_styles_are_loaded_with_the_desk(self):
+		hooks = (APP_DIR / "hooks.py").read_text()
+		css = APP_DIR / "public" / "css" / "gateway.css"
+
+		self.assertIn("/assets/tally_setu/css/gateway.css", hooks)
+		self.assertIn(".ts-gw-selected", css.read_text())
+
 	def test_clickable_rows_without_a_link_are_all_wired_up(self):
 		wired = set(re.findall(r'id: "([a-z-]+)"', self.gateway_js()))
 		in_menu = set(re.findall(r"ts-go-([a-z-]+)", self.menu_html()))

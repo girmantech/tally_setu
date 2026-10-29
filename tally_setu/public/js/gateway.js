@@ -72,11 +72,13 @@ function choose_master(mode) {
 
 const go_to = (target) => (typeof target === "function" ? target() : frappe.set_route(...target));
 
-const on_gateway_page = () =>
-	frappe.session.user !== "Guest" &&
-	frappe.get_route()[0] === "Workspaces" &&
-	frappe.get_route()[1] === "Tally Setu" &&
-	!window.cur_dialog;
+export const on_gateway_route = () =>
+	frappe.get_route()[0] === "Workspaces" && frappe.get_route()[1] === "Tally Setu";
+
+// The keys that act on the menu itself (letters here, arrows and Enter in
+// gateway_menu.js) are live only on this page, with nothing else in front of it.
+export const on_gateway_page = () =>
+	frappe.session.user !== "Guest" && on_gateway_route() && !window.cur_dialog;
 
 // open_voucher(kind) opens the quick-voucher dialog; Tally's Vouchers screen
 // opens on Payment and F4-F9 then switch the type, which is what that does.
@@ -102,7 +104,7 @@ export function setup_gateway(open_voucher) {
 							indicator: "orange",
 					  }),
 		},
-		{ letter: "k", id: "day-book", label: "Day Book", go: ["query-report", "General Ledger"] },
+		{ letter: "k", id: "day-book", label: "Day Book", go: ["query-report", "Day Book"] },
 		{
 			letter: "b",
 			id: "balance-sheet",
