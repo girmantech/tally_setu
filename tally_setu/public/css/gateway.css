@@ -1,6 +1,8 @@
-/* The Gateway of Tally menu on the Tally Setu workspace: a card with a title bar,
-   small section headings and one highlighted row, like Tally's own Gateway screen.
-   Only ERPNext's theme variables are used, so it follows light and dark mode. */
+/* The Gateway of Tally menu on the Tally Setu workspace, painted like Tally's own
+   Gateway screen: a light-blue panel under a dark-blue title bar, small blue section
+   headings, plain black rows with the key letter in bold blue, and the row Enter would
+   open in amber. The colours are Tally's own, not ERPNext's theme, so it looks the same
+   as the screen accountants know; dark mode gets a darker version of the same scheme. */
 
 .ts-gw-wrap {
 	max-width: 460px;
@@ -8,42 +10,66 @@
 }
 
 .ts-gw {
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md, 8px);
+	--ts-gw-panel: #e2f1fc;
+	--ts-gw-edge: #90c9f8;
+	--ts-gw-bar: #2a67b1;
+	--ts-gw-bar-text: #fff;
+	--ts-gw-heading: #6097c8;
+	--ts-gw-text: #000;
+	--ts-gw-key: #2a67b1;
+	--ts-gw-pick: #fec530;
+	--ts-gw-pick-text: #000;
+	/* Equal on both sides, so the entries sit in the middle of the panel. */
+	--ts-gw-side: clamp(18px, 22%, 110px);
+
+	border: 1px solid var(--ts-gw-edge);
+	background: var(--ts-gw-panel);
+	color: var(--ts-gw-text);
 	overflow: hidden;
-	background: var(--card-bg);
 }
 
+[data-theme="dark"] .ts-gw {
+	--ts-gw-panel: #16222f;
+	--ts-gw-edge: #2f5f8f;
+	--ts-gw-bar: #2a67b1;
+	--ts-gw-heading: #7aa9d4;
+	--ts-gw-text: #e6edf3;
+	--ts-gw-key: #7db4f0;
+}
+
+/* Everything inside lines up on the same two edges, like Tally's column of entries. */
 .ts-gw-title {
-	padding: 8px 14px;
-	text-align: center;
-	font-weight: 600;
-	color: #fff;
-	background: var(--blue-600, #3b6fd8);
+	padding: 4px var(--ts-gw-side);
+	color: var(--ts-gw-bar-text);
+	background: var(--ts-gw-bar);
 }
 
 .ts-gw-body {
-	padding: 6px 0 14px;
+	padding: 26px 0 22px;
 }
 
 .ts-gw-section {
-	padding: 12px 18px 4px;
-	font-size: var(--text-xs, 11px);
-	letter-spacing: 0.05em;
+	padding: 10px var(--ts-gw-side);
+	font-size: var(--text-sm, 12px);
 	text-transform: uppercase;
-	color: var(--text-muted);
+	color: var(--ts-gw-heading);
+}
+
+.ts-gw-body > .ts-gw-section:first-child {
+	padding-top: 0;
 }
 
 .ts-gw-hint {
-	padding: 0 18px 4px;
+	padding: 0 var(--ts-gw-side) 6px;
 	font-size: var(--text-xs, 11px);
-	color: var(--text-muted);
+	color: var(--ts-gw-heading);
 }
 
 .ts-gw .ts-gw-item {
 	display: block;
-	padding: 4px 18px;
-	color: var(--text-color);
+	padding: 1px var(--ts-gw-side);
+	line-height: 20px;
+	color: var(--ts-gw-text);
 	text-decoration: none;
 	cursor: pointer;
 }
@@ -51,19 +77,19 @@
 /* The key to press, as in Tally's "Day BooK". */
 .ts-gw .ts-gw-item b {
 	font-weight: 700;
-	color: var(--text-on-light-blue, var(--blue-600));
+	color: var(--ts-gw-key);
 }
 
 .ts-gw .ts-gw-item .ts-hint {
 	margin-left: 8px;
 	font-size: var(--text-sm, 12px);
-	color: var(--text-muted);
+	color: var(--ts-gw-heading);
 }
 
 /* The row Enter would open. */
 .ts-gw .ts-gw-item.ts-gw-selected {
-	background: var(--bg-blue, var(--blue-100));
-	color: var(--text-on-blue, var(--blue-700));
+	background: var(--ts-gw-pick);
+	color: var(--ts-gw-pick-text);
 }
 
 .ts-gw .ts-gw-item.ts-gw-selected b,
