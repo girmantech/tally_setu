@@ -1,0 +1,21 @@
+{
+ "action": "Create Entry",
+ "action_label": "Create Item",
+ "creation": "2026-07-25 19:50:10.670050",
+ "description": "Tally's **Stock Item** master maps directly to ERPNext's **Item** master \u2014 same idea, same purpose: something you buy, sell, or stock.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-07-28 21:30:49.717330",
+ "modified_by": "Administrator",
+ "name": "Create a Stock Item",
+ "owner": "Administrator",
+ "reference_document": "Item",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Create a Stock Item",
+ "validate_action": 1
+}

@@ -25,8 +25,19 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/quick_entry/css/quick_entry.css"
+app_include_css = ["/assets/tally_setu/css/gateway.css"]
 app_include_js = ["tally_setu.bundle.js"]
+
+# Boot
+# ------------------
+# Adds frappe.boot.tally_setu (resolved keyboard shortcuts) to the Desk's boot data
+boot_session = "tally_setu.boot.boot_session"
+
+# Fixtures
+# ------------------
+# Property Setters that add Tally-mapping help text to standard ERPNext fields
+# (Customer, Item, Payment Entry, etc.) — see tally_setu/fixtures/property_setter.json
+fixtures = [{"doctype": "Property Setter", "filters": [["module", "=", "Tally Setu"]]}]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/quick_entry/css/quick_entry.css"
@@ -86,7 +97,8 @@ app_include_js = ["tally_setu.bundle.js"]
 # ------------
 
 # before_install = "quick_entry.install.before_install"
-# after_install = "quick_entry.install.after_install"
+after_install = "tally_setu.install.ensure_settings_rows"
+after_migrate = "tally_setu.install.ensure_settings_rows"
 
 # Uninstallation
 # ------------

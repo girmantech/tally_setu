@@ -1,0 +1,21 @@
+{
+ "action": "Create Entry",
+ "action_label": "Create Journal Entry",
+ "creation": "2026-07-25 19:50:10.674949",
+ "description": "Tally's **Journal Voucher** (F7) is ERPNext's **Journal Entry** \u2014 for adjustments that aren't a straightforward payment, receipt, sale, or purchase. Tally's **Contra Voucher** (F4, cash/bank transfers) also uses Journal Entry, with Voucher Type set to 'Contra'.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-07-28 21:30:49.738695",
+ "modified_by": "Administrator",
+ "name": "Record a Journal Voucher",
+ "owner": "Administrator",
+ "reference_document": "Journal Entry",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Record a Journal Voucher",
+ "validate_action": 1
+}

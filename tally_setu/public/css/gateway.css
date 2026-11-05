@@ -1,0 +1,298 @@
+/* The Gateway of Tally screen, painted like Tally's own: a dark-blue top bar, a light-blue
+   title strip, the company on the left, the menu panel in the middle and a narrow button
+   bar on the right, filling the window. The colours are Tally's, not ERPNext's theme, so
+   it looks the same as the screen accountants know; dark mode gets a darker version. */
+
+/* This one page gives up the Desk's sidebar and page header, and its width and padding.
+   body[data-route] is set by Frappe's own container, so every other page is untouched. */
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .page-head {
+	display: none;
+}
+
+/* Collapsed rather than display: none. The Desk's sidebar code shows it again with jQuery,
+   which would answer display: none with an inline display: block; that breaks the sidebar's
+   flex layout and pushes it off the screen on every page you go to from here. */
+body[data-route="Workspaces/Tally Setu"] .body-sidebar-container,
+body[data-route="Workspaces/Tally Setu"] .body-sidebar-container .body-sidebar-placeholder {
+	width: 0 !important;
+	min-width: 0 !important;
+	visibility: hidden;
+}
+
+/* The Desk keeps a strip free for a scrollbar this page does not need. */
+body[data-route="Workspaces/Tally Setu"] .main-section {
+	scrollbar-gutter: auto;
+}
+
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .page-body,
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .layout-main,
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .layout-main-section,
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .layout-main-section-wrapper,
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .editor-js-container,
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .codex-editor__redactor,
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .ce-block,
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .ce-block__content {
+	width: 100%;
+	max-width: none;
+	/* Over the Desk's own rules, and the padding the page editor sets inline. */
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+/* Getting Started sits below the screen, only when there is onboarding to show. */
+body[data-route="Workspaces/Tally Setu"] #page-Workspaces .ce-block:has(.ts-gw-start) {
+	display: none;
+}
+
+body.ts-gw-has-start[data-route="Workspaces/Tally Setu"]
+	#page-Workspaces
+	.ce-block:has(.ts-gw-start) {
+	display: block;
+}
+
+.ts-gw-screen {
+	--ts-gw-page: #fff;
+	--ts-gw-panel: #e2f1fc;
+	--ts-gw-edge: #90c9f8;
+	--ts-gw-top: #14488a;
+	--ts-gw-strip: #8abde6;
+	--ts-gw-bar: #2a67b1;
+	--ts-gw-bar-text: #fff;
+	--ts-gw-heading: #6097c8;
+	--ts-gw-label: #2a67b1;
+	--ts-gw-text: #000;
+	--ts-gw-key: #2a67b1;
+	--ts-gw-button: #fff;
+	--ts-gw-pick: #fec530;
+	--ts-gw-pick-text: #000;
+
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 14px;
+	line-height: 1.3;
+	color: var(--ts-gw-text);
+	background: var(--ts-gw-page);
+}
+
+[data-theme="dark"] .ts-gw-screen {
+	--ts-gw-page: #0f1822;
+	--ts-gw-panel: #16222f;
+	--ts-gw-edge: #2f5f8f;
+	--ts-gw-top: #123a6e;
+	--ts-gw-strip: #24527f;
+	--ts-gw-heading: #7aa9d4;
+	--ts-gw-label: #7db4f0;
+	--ts-gw-text: #e6edf3;
+	--ts-gw-key: #7db4f0;
+	--ts-gw-button: #0f1822;
+}
+
+.ts-gw-screen a {
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+/* Top bar and title strip. */
+.ts-gw-top {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	padding: 8px 12px;
+	color: #fff;
+	background: var(--ts-gw-top);
+}
+
+.ts-gw-brand {
+	font-size: 20px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.ts-gw-screen a.ts-gw-find {
+	flex: 0 1 560px;
+	margin: 0 auto;
+	padding: 4px 10px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: #14488a;
+	background: #e2f1fc;
+}
+
+.ts-gw-nav {
+	display: flex;
+	gap: 28px;
+	white-space: nowrap;
+}
+
+.ts-gw-strip {
+	display: flex;
+	justify-content: space-between;
+	padding: 1px 10px;
+	font-weight: 700;
+	background: var(--ts-gw-strip);
+}
+
+.ts-gw-exit {
+	padding: 0 4px;
+	line-height: 18px;
+	font-size: 18px;
+}
+
+/* Company, menu and button bar. The first two share the width evenly, like Tally's. */
+.ts-gw-main {
+	flex: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 170px;
+}
+
+.ts-gw-left {
+	padding-top: 36px;
+	border-right: 1px solid var(--ts-gw-edge);
+}
+
+.ts-gw-pair {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 0 24px;
+}
+
+.ts-gw-right {
+	text-align: right;
+}
+
+.ts-gw-label {
+	font-size: 13px;
+	text-transform: uppercase;
+	color: var(--ts-gw-label);
+}
+
+.ts-gw-left .ts-info {
+	font-weight: 700;
+}
+
+.ts-gw-heads {
+	margin-top: 32px;
+	padding-top: 3px;
+	padding-bottom: 3px;
+	border-top: 1px solid var(--ts-gw-edge);
+	border-bottom: 1px solid var(--ts-gw-edge);
+}
+
+.ts-gw-company {
+	padding-top: 18px;
+	font-size: 16px;
+}
+
+.ts-gw-center {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+}
+
+.ts-gw {
+	width: 100%;
+	max-width: 440px;
+	border: 1px solid var(--ts-gw-edge);
+	background: var(--ts-gw-panel);
+	color: var(--ts-gw-text);
+}
+
+.ts-gw-title {
+	padding: 3px 0 3px 31%;
+	color: var(--ts-gw-bar-text);
+	background: var(--ts-gw-bar);
+}
+
+.ts-gw-body {
+	padding: 14px 0 24px;
+}
+
+.ts-gw-section {
+	padding: 12px 0 3px 31%;
+	font-size: 13px;
+	text-transform: uppercase;
+	color: var(--ts-gw-heading);
+}
+
+.ts-gw .ts-gw-item {
+	display: block;
+	padding-left: 31%;
+	line-height: 20px;
+}
+
+/* The key to press, as in Tally's "Day BooK". */
+.ts-gw .ts-gw-item b,
+.ts-gw-btn b {
+	font-weight: 700;
+	color: var(--ts-gw-key);
+}
+
+/* The row Enter would open. */
+.ts-gw .ts-gw-item.ts-gw-selected {
+	background: var(--ts-gw-pick);
+	color: var(--ts-gw-pick-text);
+}
+
+.ts-gw .ts-gw-item.ts-gw-selected b {
+	color: inherit;
+}
+
+.ts-gw-bar {
+	padding: 6px;
+	border-left: 1px solid var(--ts-gw-edge);
+	background: var(--ts-gw-panel);
+}
+
+.ts-gw-screen .ts-gw-btn {
+	display: block;
+	margin-bottom: 4px;
+	padding: 4px 6px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	border: 1px solid var(--ts-gw-edge);
+	background: var(--ts-gw-button);
+}
+
+.ts-gw-gap {
+	height: 16px;
+}
+
+.ts-gw-screen .ts-gw-open-start {
+	display: none;
+}
+
+body.ts-gw-has-start .ts-gw-screen .ts-gw-open-start {
+	display: block;
+}
+
+/* Too narrow for three columns: stack them, menu first. */
+@media (max-width: 900px) {
+	.ts-gw-main {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ts-gw-center {
+		order: -1;
+	}
+
+	.ts-gw-left {
+		padding: 16px 0;
+		border-right: 0;
+	}
+
+	.ts-gw-bar {
+		border-left: 0;
+	}
+
+	.ts-gw-top {
+		flex-wrap: wrap;
+		gap: 8px 16px;
+	}
+}

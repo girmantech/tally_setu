@@ -1,0 +1,69 @@
+{
+ "actions": [],
+ "creation": "2026-10-26 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "scheme",
+  "allow_user_shortcuts",
+  "shortcuts",
+  "key_hints"
+ ],
+ "fields": [
+  {
+   "default": "Tally (F-keys)",
+   "fieldname": "scheme",
+   "fieldtype": "Select",
+   "label": "Shortcut Scheme",
+   "options": "Tally (F-keys)\nAlt + Letter",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "description": "Each user can choose their own scheme and keys under Configure Shortcuts. Untick to give everyone the keys below. A voucher switched off below stays off for everyone.",
+   "fieldname": "allow_user_shortcuts",
+   "fieldtype": "Check",
+   "label": "Let Users Set Their Own Shortcuts"
+  },
+  {
+   "description": "To replace a voucher's key, click its Override Key box and press the key you want (Backspace clears it). Untick Enabled to turn a voucher's shortcut off.",
+   "fieldname": "shortcuts",
+   "fieldtype": "Table",
+   "label": "Shortcuts",
+   "options": "Tally Setu Shortcut"
+  },
+  {
+   "fieldname": "key_hints",
+   "fieldtype": "HTML",
+   "label": "Key Hints"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-10-26 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Tally Setu",
+ "name": "Tally Setu Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
