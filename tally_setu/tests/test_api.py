@@ -171,28 +171,39 @@ class TestCompanyChoice(UnitTestCase):
 class TestGatewayInfo(UnitTestCase):
 	"""What the workspace shows about the company on its left."""
 
-	def info(self, company="Test Co", year=None):
+	def info(self, company="Test Co", year=None, last_entries=()):
 		with (
 			patch.object(api, "_default_company", return_value=company),
-			patch("frappe.get_cached_value", return_value="INR"),
+			patch("frappe.get_all", return_value=list(last_entries)) as get_all,
 			patch("erpnext.accounts.utils.get_fiscal_year", return_value=year) as get_year,
 		):
 			result = api.get_gateway_info()
+		self.get_all = get_all
 		self.get_year = get_year
 		return result
 
-	def test_company_currency_and_financial_year(self):
+	def test_company_financial_year_and_last_entry(self):
 		year = frappe._dict(year_start_date=date(2026, 4, 1), year_end_date=date(2027, 3, 31))
 
 		self.assertEqual(
-			self.info(year=year),
+			self.info(year=year, last_entries=[date(2026, 11, 3)]),
 			{
 				"company": "Test Co",
-				"currency": "INR",
 				"year_start": "2026-04-01",
 				"year_end": "2027-03-31",
+				"last_entry": "2026-11-03",
 			},
 		)
+
+	def test_last_entry_is_the_latest_uncancelled_one_of_this_company(self):
+		self.info(year=False)
+
+		_, kwargs = self.get_all.call_args
+		self.assertEqual(kwargs["filters"], {"company": "Test Co", "is_cancelled": 0})
+		self.assertEqual(kwargs["order_by"], "posting_date desc")
+
+	def test_a_company_with_no_entries_leaves_the_date_out(self):
+		self.assertNotIn("last_entry", self.info(year=False))
 
 	def test_the_year_is_looked_up_for_that_company_without_raising_or_messaging(self):
 		self.info(year=False)
@@ -202,8 +213,8 @@ class TestGatewayInfo(UnitTestCase):
 		self.assertFalse(kwargs["raise_on_missing"])
 		self.assertEqual(kwargs["verbose"], 0)
 
-	def test_no_financial_year_still_gives_company_and_currency(self):
-		self.assertEqual(self.info(year=False), {"company": "Test Co", "currency": "INR"})
+	def test_no_financial_year_still_gives_the_company(self):
+		self.assertEqual(self.info(year=False), {"company": "Test Co"})
 
 	def test_no_company_gives_nothing_rather_than_an_error(self):
 		self.assertEqual(self.info(company=None), {})

@@ -4,10 +4,9 @@
 //
 // The keys, from the shortcut settings:
 //   <b class="ts-key ts-for-pay">F5</b>                  -> "F5"  (or "—" if switched off)
-//   <span class="ts-hint ts-for-pay">— F5</span>         -> "— F5" (or nothing if switched off)
 //
 // The company details on the left, from the server and the clock:
-//   <div class="ts-info ts-field-company">—</div>        -> company, period, date or currency
+//   <div class="ts-info ts-field-company">—</div>        -> company, period, date or last entry
 //
 // `ts-for-<action>` / `ts-field-<name>` say which one. The HTML's own text is
 // only what shows until this runs, and what stays if the data can't be had.
@@ -31,13 +30,14 @@ function set_text(el, text) {
 export function show_current_keys(root = document) {
 	if (!(frappe.boot && frappe.boot.tally_setu)) return;
 
-	root.querySelectorAll(".ts-key, .ts-hint").forEach((el) => {
-		const key = get_key_label(class_value(el, FOR_PREFIX));
-		set_text(el, el.classList.contains("ts-hint") ? (key ? `— ${key}` : "") : key || "—");
+	root.querySelectorAll(".ts-key").forEach((el) => {
+		set_text(el, get_key_label(class_value(el, FOR_PREFIX)) || "—");
 	});
 }
 
-const show_date = (date) => moment(date).format("D MMM YYYY");
+// Tally's own formats: "1-Apr-26", and "Thursday, 5-Nov-2026" for today.
+const short_date = (date) => moment(date).format("D-MMM-YY");
+const long_date = (date) => moment(date).format("dddd, D-MMM-YYYY");
 
 // What to show for each ts-field-<name>, or undefined to leave the text alone.
 // `info` is the server's answer (see api.get_gateway_info), or null before it
@@ -45,14 +45,14 @@ const show_date = (date) => moment(date).format("D MMM YYYY");
 function field_text(name, info) {
 	switch (name) {
 		case "date":
-			return show_date(frappe.datetime.get_today());
+			return long_date(frappe.datetime.get_today());
 		case "company":
 			return info && info.company;
-		case "currency":
-			return info && info.currency;
+		case "last_entry":
+			return info && info.last_entry ? short_date(info.last_entry) : undefined;
 		case "period":
 			return info && info.year_start && info.year_end
-				? `${show_date(info.year_start)} to ${show_date(info.year_end)}`
+				? `${short_date(info.year_start)} to ${short_date(info.year_end)}`
 				: undefined;
 	}
 }
@@ -62,6 +62,15 @@ export function show_company_info(info, root = document) {
 		const text = field_text(class_value(el, FIELD_PREFIX), info);
 		if (text) set_text(el, text);
 	});
+}
+
+// Onboarding only renders while there is some left to do. Getting Started (its heading
+// and its button) shows only then, so nobody gets a heading over an empty space.
+function show_getting_started() {
+	document.body.classList.toggle(
+		"ts-gw-has-start",
+		!!document.querySelector(".onboarding-widget-box")
+	);
 }
 
 const on_tally_setu_workspace = () => {
@@ -83,6 +92,7 @@ export function watch_workspace() {
 			queued = false;
 			show_current_keys();
 			show_company_info(info);
+			show_getting_started();
 		});
 	};
 

@@ -35,24 +35,33 @@ def ensure_my_shortcuts():
 
 @frappe.whitelist()
 def get_gateway_info():
-	"""What the Tally Setu workspace shows about the current company: its name,
-	currency, and the financial year today falls in. Whatever can't be worked out
-	is left out, and the page keeps its dash for it."""
+	"""What the Tally Setu workspace shows about the current company: its name, the
+	financial year today falls in, and the date of its latest posted entry. Whatever
+	can't be worked out is left out, and the page keeps its dash for it."""
 	from erpnext.accounts.utils import get_fiscal_year
 
 	company = _default_company()
 	if not company:
 		return {}
 
-	info = {
-		"company": company,
-		"currency": frappe.get_cached_value("Company", company, "default_currency"),
-	}
+	info = {"company": company}
 
 	year = get_fiscal_year(nowdate(), company=company, as_dict=True, raise_on_missing=False, verbose=0)
 	if year:
 		info["year_start"] = str(year.year_start_date)
 		info["year_end"] = str(year.year_end_date)
+
+	# The date alone, of the company the user is already working in, so no
+	# permission on the ledger is needed to see it.
+	last_entry = frappe.get_all(
+		"GL Entry",
+		filters={"company": company, "is_cancelled": 0},
+		order_by="posting_date desc",
+		limit=1,
+		pluck="posting_date",
+	)
+	if last_entry:
+		info["last_entry"] = str(last_entry[0])
 
 	return info
 

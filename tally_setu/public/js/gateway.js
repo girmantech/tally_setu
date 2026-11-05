@@ -16,6 +16,8 @@
 // `on_gateway_page` condition scopes it further, to just this one workspace
 // route, and not while a dialog is open.
 
+import { get_key_label } from "./shortcut_registry";
+
 // Tally's Create and Alter both start by asking which master; these are the
 // ones this app covers. "Ledger" in Tally is an Account here.
 const MASTERS = [
@@ -75,6 +77,12 @@ const go_to = (target) => (typeof target === "function" ? target() : frappe.set_
 export const on_gateway_route = () =>
 	frappe.get_route()[0] === "Workspaces" && frappe.get_route()[1] === "Tally Setu";
 
+// Frappe's search (Ctrl+G), which stands in for Tally's Go To. Its opener lives in the
+// Desk's sidebar; that is hidden on the Gateway, but still answers a click.
+const open_search = () => $("#navbar-modal-search").click();
+
+const leave_gateway = () => frappe.set_route("/desk");
+
 // The keys that act on the menu itself (letters here, arrows and Enter in
 // gateway_menu.js) are live only on this page, with nothing else in front of it.
 export const on_gateway_page = () =>
@@ -114,7 +122,7 @@ export function setup_gateway(open_voucher) {
 		{
 			letter: "p",
 			id: "profit-and-loss",
-			label: "Profit and Loss Statement",
+			label: "Profit & Loss A/c",
 			go: ["query-report", "Profit and Loss Statement"],
 		},
 		// Tally's F12 "Configure" — F12 itself is the browser's developer tools.
@@ -140,17 +148,70 @@ export function setup_gateway(open_voucher) {
 		});
 	});
 
-	// Menu rows that do something rather than link somewhere (Create, Alter,
-	// Vouchers) are <a class="ts-gateway ts-go-<id>"> with no href.
-	document.addEventListener("click", (e) => {
-		const link = e.target.closest && e.target.closest("a.ts-gateway");
-		if (!link || !on_gateway_page()) return;
+	// A voucher button on the Button Bar does what its key does: nothing if the
+	// voucher is switched off, and a message if this user may not create it.
+	const open_from_button = (link) => {
+		const kind = [...link.classList].find((c) => c.startsWith("ts-open-")).slice(8);
+		if (!get_key_label(kind)) return;
 
-		const row = GATEWAY.find((g) => link.classList.contains(`ts-go-${g.id}`));
-		if (!row) return;
-		e.preventDefault();
-		go_to(row.go);
+		const doctype = frappe.boot.tally_setu.shortcuts.find((s) => s.action === kind).doctype;
+		if (frappe.model.can_create(doctype)) open_voucher(kind);
+		else
+			frappe.show_alert({
+				message: __("You do not have permission to create vouchers."),
+				indicator: "orange",
+			});
+	};
+
+	// Everything on the screen that does something rather than link somewhere is an
+	// <a> with no href: selector -> what it does.
+	const ACTIONS = {
+		"a[class*='ts-open-']": open_from_button,
+		"a.ts-gw-find": open_search,
+		"a.ts-gw-goto": open_search,
+		"a.ts-gw-exit": leave_gateway,
+		"a.ts-gw-keys": () => frappe.ui.keys.show_keyboard_shortcut_dialog(),
+		"a.ts-gw-open-start": () =>
+			document.querySelector(".ts-gw-start")?.scrollIntoView({ behavior: "smooth" }),
+	};
+
+	document.addEventListener("click", (e) => {
+		if (!e.target.closest || !on_gateway_page()) return;
+
+		// Rows of the table above are <a class="ts-gateway ts-go-<id>">.
+		const link = e.target.closest("a.ts-gateway");
+		const row = link && GATEWAY.find((g) => link.classList.contains(`ts-go-${g.id}`));
+		if (row) {
+			e.preventDefault();
+			go_to(row.go);
+			return;
+		}
+
+		for (const [selector, run] of Object.entries(ACTIONS)) {
+			const target = e.target.closest(selector);
+			if (target) {
+				e.preventDefault();
+				run(target);
+				return;
+			}
+		}
 	});
+
+	// Esc leaves the Gateway for the Desk, as the title strip's × does. With the Desk's
+	// sidebar hidden here, this is the way out to the rest of it. Listened for on the way
+	// down (capture), not through frappe.ui.keys: by the time that hears the key, Frappe's
+	// search has already closed itself, and this would leave the page as well.
+	document.addEventListener(
+		"keydown",
+		(e) => {
+			if (e.key !== "Escape" || !on_gateway_page()) return;
+			if (document.querySelector(".modal.show")) return;
+			if (document.activeElement?.matches("input, select, textarea")) return;
+			e.preventDefault();
+			leave_gateway();
+		},
+		true
+	);
 
 	// Frappe's own Workspace view registers EVERY letter a-z as a page-scoped
 	// "start typing to open the search bar" shortcut, page-matched the same way

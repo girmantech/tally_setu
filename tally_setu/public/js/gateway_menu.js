@@ -9,8 +9,8 @@ import { on_gateway_page, on_gateway_route } from "./gateway";
 
 const ITEM = ".ts-gw-item";
 const SELECTED = "ts-gw-selected";
-// Tally opens with its main working screen highlighted.
-const DEFAULT_ROW = ".ts-go-vouchers";
+// The menu's first row, as in Tally's Gateway.
+const DEFAULT_ROW = ".ts-go-create";
 
 // Which row is highlighted, by position. Kept when the page is rebuilt, so
 // coming back to the Gateway finds the row you left; null until first shown.
@@ -58,7 +58,11 @@ function open(e) {
 	// A row that has the browser's focus (reached with Tab) is the one meant;
 	// otherwise the highlighted one.
 	const rows = items();
-	const row = rows.find((r) => r === document.activeElement) || rows[selected ?? 0];
+	const focused = document.activeElement;
+	// Any other link reached with Tab (the top bar's, say) opens itself as usual.
+	if (focused && focused.matches("a[href]") && !rows.includes(focused)) return;
+
+	const row = rows.find((r) => r === focused) || rows[selected ?? 0];
 	if (!row) return;
 
 	e.preventDefault(); // so a focused link is not also activated by the browser

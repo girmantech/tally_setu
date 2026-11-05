@@ -218,27 +218,23 @@ class TestWorkspaceMatchesCode(UnitTestCase):
 	marked up in it. Until that runs (or if boot data is missing) the HTML's own
 	text is what shows, so it must say the default keys."""
 
-	MARKER = re.compile(r"<(?:b|span) class='([^']*\bts-(?:key|hint)\b[^']*)'>([^<]*)<")
+	MARKER = re.compile(r"<b class='ts-key ts-for-(\w+)'>([^<]*)<")
 
 	def markers(self):
 		path = DOCTYPE_DIR.parent / "workspace" / "tally_setu" / "tally_setu.json"
 		blocks = json.loads(json.loads(path.read_text())["content"])
 		html = " ".join(b["data"]["text"] for b in blocks if b["type"] == "paragraph")
 
-		found = []
-		for classes, text in self.MARKER.findall(html):
-			action = re.search(r"\bts-for-(\w+)", classes).group(1)
-			found.append((action, "ts-hint" in classes.split(), text))
-		return found
+		return self.MARKER.findall(html)
 
 	def test_every_marker_names_a_real_voucher_and_shows_its_default_key(self):
 		defaults = {a["action"]: display_key(a["tally_key"]) for a in ACTIONS}
 
 		markers = self.markers()
 		self.assertTrue(markers)
-		for action, is_hint, text in markers:
+		for action, text in markers:
 			self.assertIn(action, defaults)
-			self.assertEqual(text, f"— {defaults[action]}" if is_hint else defaults[action], action)
+			self.assertEqual(text, defaults[action], action)
 
 	def info_markers(self):
 		path = DOCTYPE_DIR.parent / "workspace" / "tally_setu" / "tally_setu.json"
@@ -249,7 +245,7 @@ class TestWorkspaceMatchesCode(UnitTestCase):
 	def test_company_details_are_markers_not_fixed_text(self):
 		markers, html = self.info_markers()
 
-		self.assertEqual(sorted(name for name, _ in markers), ["company", "currency", "date", "period"])
+		self.assertEqual(sorted(name for name, _ in markers), ["company", "date", "last_entry", "period"])
 		# Until the server answers the page shows a dash; any real name here would be wrong on other sites.
 		self.assertTrue(all(text == "—" for _, text in markers))
 		self.assertNotIn("Ashoka", html)
@@ -262,9 +258,9 @@ class TestWorkspaceMatchesCode(UnitTestCase):
 			self.assertIn(f'case "{name}":', js)
 
 	def test_button_bar_lists_every_voucher(self):
-		in_button_bar = {action for action, is_hint, _ in self.markers() if not is_hint}
+		in_button_bar = {action for action, _ in self.markers()}
 
-		self.assertEqual(in_button_bar, {a["action"] for a in ACTIONS})
+		self.assertEqual(in_button_bar, {a["action"] for a in ACTIONS if a["doctype"]})
 
 
 class TestGatewayMatchesWorkspace(UnitTestCase):
@@ -277,9 +273,11 @@ class TestGatewayMatchesWorkspace(UnitTestCase):
 	def menu_html(self):
 		path = APP_DIR / "tally_setu" / "workspace" / "tally_setu" / "tally_setu.json"
 		blocks = json.loads(json.loads(path.read_text())["content"])
-		return next(
+		screen = next(
 			b["data"]["text"] for b in blocks if b["type"] == "paragraph" and "Masters" in b["data"]["text"]
 		)
+		# Only the centre panel, not the top bar or the Button Bar on either side of it.
+		return screen.split("<div class='ts-gw'>")[1].split("<div class='ts-gw-bar'>")[0]
 
 	def test_menu_bolds_exactly_the_letters_that_are_bound(self):
 		bound = set(re.findall(r'letter: "([a-z])"', self.gateway_js())) - {"t"}
@@ -301,11 +299,14 @@ class TestGatewayMatchesWorkspace(UnitTestCase):
 			self.assertIn("ts-gw-item", attrs)
 
 	def test_the_row_highlighted_first_exists(self):
-		# gateway_menu.js starts on this row (Tally's Vouchers).
+		# gateway_menu.js starts on this row, the menu's first.
 		js = (APP_DIR / "public" / "js" / "gateway_menu.js").read_text()
 		default = re.search(r'DEFAULT_ROW = "\.(ts-go-[a-z-]+)"', js).group(1)
 
 		self.assertIn(default, self.menu_html())
+		self.assertLess(
+			self.menu_html().index(default), self.menu_html().index("ts-gw-item ts-gateway ts-go-alter")
+		)
 
 	def test_the_card_styles_are_loaded_with_the_desk(self):
 		hooks = (APP_DIR / "hooks.py").read_text()

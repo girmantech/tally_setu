@@ -189,4 +189,4 @@ class TestReportFiles(UnitTestCase):
 		self.assertIn(
 			'letter: "k", id: "day-book", label: "Day Book", go: ["query-report", "Day Book"]', gateway
 		)
-		self.assertIn("/app/query-report/Day Book'>Day Boo<b>K</b></a>", workspace)
+		self.assertIn("/desk/query-report/Day Book'>Day Boo<b>K</b></a>", workspace)
