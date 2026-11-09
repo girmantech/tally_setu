@@ -25,7 +25,11 @@ Object.assign(frappe.ui.keys.key_map, {
 let active_voucher_dialog = null;
 
 function open_or_switch_voucher(kind) {
-	if (active_voucher_dialog && active_voucher_dialog.dialog && active_voucher_dialog.dialog.display) {
+	if (
+		active_voucher_dialog &&
+		active_voucher_dialog.dialog &&
+		active_voucher_dialog.dialog.display
+	) {
 		active_voucher_dialog.switch_kind(kind);
 	} else {
 		active_voucher_dialog = new QuickVoucherDialog(kind);

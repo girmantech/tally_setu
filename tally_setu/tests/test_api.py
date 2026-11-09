@@ -50,6 +50,29 @@ class ApiTestCase(UnitTestCase):
 			self.addCleanup(p.stop)
 
 
+class TestWhitelistedMethods(ApiTestCase):
+	def test_methods_that_change_data_refuse_get(self):
+		for method in (
+			api.ensure_my_shortcuts,
+			api.create_voucher,
+			api.create_journal_voucher,
+			api.create_sales_voucher,
+			api.create_purchase_voucher,
+		):
+			self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[method], ["POST"])
+
+	def test_numbers_may_arrive_as_text(self):
+		# A form post sends every value as a string; the type hints must still let it in.
+		api.create_sales_voucher("Cust", "ITEM-1", "2", "50.5", posting_date="2026-10-20")
+
+		self.assertEqual(self.doc.items[0]["qty"], 2)
+		self.assertEqual(self.doc.items[0]["rate"], 50.5)
+
+	def test_text_that_is_not_a_number_is_refused(self):
+		with self.assertRaises(frappe.FrappeTypeError):
+			api.create_sales_voucher("Cust", "ITEM-1", "two", 50)
+
+
 class TestBackDatedVouchers(ApiTestCase):
 	def test_sales_voucher_keeps_its_posting_date(self):
 		# Without set_posting_time ERPNext replaces the date with today's.

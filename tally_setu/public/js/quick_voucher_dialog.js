@@ -188,8 +188,20 @@ export class QuickVoucherDialog {
 		// document (update_stock left off), so no warehouse field is needed.
 		const party_field =
 			this.kind === "sales"
-				? { fieldtype: "Link", fieldname: "customer", label: __("Customer"), options: "Customer", reqd: 1 }
-				: { fieldtype: "Link", fieldname: "supplier", label: __("Supplier"), options: "Supplier", reqd: 1 };
+				? {
+						fieldtype: "Link",
+						fieldname: "customer",
+						label: __("Customer"),
+						options: "Customer",
+						reqd: 1,
+				  }
+				: {
+						fieldtype: "Link",
+						fieldname: "supplier",
+						label: __("Supplier"),
+						options: "Supplier",
+						reqd: 1,
+				  };
 		return [
 			party_field,
 			{
@@ -349,9 +361,11 @@ export class QuickVoucherDialog {
 			.slice(0, 5)
 			.map(
 				(row) =>
-					`<div class="text-muted small">${frappe.utils.escape_html(row.name)} — ${frappe.utils.escape_html(
-						row.party
-					)} — ${format_currency(row.amount)}</div>`
+					`<div class="text-muted small">${frappe.utils.escape_html(
+						row.name
+					)} — ${frappe.utils.escape_html(row.party)} — ${format_currency(
+						row.amount
+					)}</div>`
 			)
 			.join("");
 		field.$wrapper.html(

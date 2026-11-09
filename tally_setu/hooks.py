@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page.
 # Frappe 16's home screen lists only apps that declare this hook; without it the app, and the
@@ -41,11 +41,11 @@ boot_session = "tally_setu.boot.boot_session"
 fixtures = [{"doctype": "Property Setter", "filters": [["module", "=", "Tally Setu"]]}]
 
 # include js, css files in header of web template
-# web_include_css = "/assets/quick_entry/css/quick_entry.css"
-# web_include_js = "/assets/quick_entry/js/quick_entry.js"
+# web_include_css = "/assets/tally_setu/css/tally_setu.css"
+# web_include_js = "/assets/tally_setu/js/tally_setu.js"
 
 # include custom scss in every website theme (without file extension ".scss")
-# website_theme_scss = "quick_entry/public/scss/website"
+# website_theme_scss = "tally_setu/public/scss/website"
 
 # include js, css files in header of web form
 # webform_include_js = {"doctype": "public/js/doctype.js"}
@@ -63,7 +63,7 @@ fixtures = [{"doctype": "Property Setter", "filters": [["module", "=", "Tally Se
 # Svg Icons
 # ------------------
 # include app icons in desk
-# app_include_icons = "quick_entry/public/icons.svg"
+# app_include_icons = "tally_setu/public/icons.svg"
 
 # Home Pages
 # ----------
@@ -90,50 +90,50 @@ fixtures = [{"doctype": "Property Setter", "filters": [["module", "=", "Tally Se
 
 # add methods and filters to jinja environment
 # jinja = {
-# 	"methods": "quick_entry.utils.jinja_methods",
-# 	"filters": "quick_entry.utils.jinja_filters"
+# 	"methods": "tally_setu.utils.jinja_methods",
+# 	"filters": "tally_setu.utils.jinja_filters"
 # }
 
 # Installation
 # ------------
 
-# before_install = "quick_entry.install.before_install"
+# before_install = "tally_setu.install.before_install"
 after_install = "tally_setu.install.ensure_settings_rows"
 after_migrate = "tally_setu.install.ensure_settings_rows"
 
 # Uninstallation
 # ------------
 
-# before_uninstall = "quick_entry.uninstall.before_uninstall"
-# after_uninstall = "quick_entry.uninstall.after_uninstall"
+# before_uninstall = "tally_setu.uninstall.before_uninstall"
+# after_uninstall = "tally_setu.uninstall.after_uninstall"
 
 # Integration Setup
 # ------------------
 # To set up dependencies/integrations with other apps
 # Name of the app being installed is passed as an argument
 
-# before_app_install = "quick_entry.utils.before_app_install"
-# after_app_install = "quick_entry.utils.after_app_install"
+# before_app_install = "tally_setu.utils.before_app_install"
+# after_app_install = "tally_setu.utils.after_app_install"
 
 # Integration Cleanup
 # -------------------
 # To clean up dependencies/integrations with other apps
 # Name of the app being uninstalled is passed as an argument
 
-# before_app_uninstall = "quick_entry.utils.before_app_uninstall"
-# after_app_uninstall = "quick_entry.utils.after_app_uninstall"
+# before_app_uninstall = "tally_setu.utils.before_app_uninstall"
+# after_app_uninstall = "tally_setu.utils.after_app_uninstall"
 
 # Build
 # ------------------
 # To hook into the build process
 
-# after_build = "quick_entry.build.after_build"
+# after_build = "tally_setu.build.after_build"
 
 # Desk Notifications
 # ------------------
 # See frappe.core.notifications.get_notification_config
 
-# notification_config = "quick_entry.notifications.get_notification_config"
+# notification_config = "tally_setu.notifications.get_notification_config"
 
 # Permissions
 # -----------
@@ -164,47 +164,47 @@ after_migrate = "tally_setu.install.ensure_settings_rows"
 
 # scheduler_events = {
 # 	"all": [
-# 		"quick_entry.tasks.all"
+# 		"tally_setu.tasks.all"
 # 	],
 # 	"daily": [
-# 		"quick_entry.tasks.daily"
+# 		"tally_setu.tasks.daily"
 # 	],
 # 	"hourly": [
-# 		"quick_entry.tasks.hourly"
+# 		"tally_setu.tasks.hourly"
 # 	],
 # 	"weekly": [
-# 		"quick_entry.tasks.weekly"
+# 		"tally_setu.tasks.weekly"
 # 	],
 # 	"monthly": [
-# 		"quick_entry.tasks.monthly"
+# 		"tally_setu.tasks.monthly"
 # 	],
 # }
 
 # Testing
 # -------
 
-# before_tests = "quick_entry.install.before_tests"
+# before_tests = "tally_setu.install.before_tests"
 
 # Extend DocType Class
 # ------------------------------
 #
 # Specify custom mixins to extend the standard doctype controller.
 # extend_doctype_class = {
-# 	"Task": "quick_entry.custom.task.CustomTaskMixin"
+# 	"Task": "tally_setu.custom.task.CustomTaskMixin"
 # }
 
 # Overriding Methods
 # ------------------------------
 #
 # override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "quick_entry.event.get_events"
+# 	"frappe.desk.doctype.event.event.get_events": "tally_setu.event.get_events"
 # }
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
 # override_doctype_dashboards = {
-# 	"Task": "quick_entry.task.get_dashboard_data"
+# 	"Task": "tally_setu.task.get_dashboard_data"
 # }
 
 # exempt linked doctypes from being automatically cancelled
@@ -218,13 +218,13 @@ after_migrate = "tally_setu.install.ensure_settings_rows"
 
 # Request Events
 # ----------------
-# before_request = ["quick_entry.utils.before_request"]
-# after_request = ["quick_entry.utils.after_request"]
+# before_request = ["tally_setu.utils.before_request"]
+# after_request = ["tally_setu.utils.after_request"]
 
 # Job Events
 # ----------
-# before_job = ["quick_entry.utils.before_job"]
-# after_job = ["quick_entry.utils.after_job"]
+# before_job = ["tally_setu.utils.before_job"]
+# after_job = ["tally_setu.utils.after_job"]
 
 # User Data Protection
 # --------------------
@@ -254,7 +254,7 @@ after_migrate = "tally_setu.install.ensure_settings_rows"
 # --------------------------------
 
 # auth_hooks = [
-# 	"quick_entry.auth.validate"
+# 	"tally_setu.auth.validate"
 # ]
 
 # Automatically update python controller files with type annotations for this app.

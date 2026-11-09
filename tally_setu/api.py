@@ -23,7 +23,7 @@ def get_shortcuts():
 	return resolve_for_user(frappe.session.user)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def ensure_my_shortcuts():
 	"""The name of the current user's own shortcut settings, making the record the
 	first time. Every user has at most one, named after them."""
@@ -67,7 +67,7 @@ def get_gateway_info():
 
 
 @frappe.whitelist()
-def check_shortcuts(scheme, shortcuts):
+def check_shortcuts(scheme: str | None = None, shortcuts: str | list | None = None):
 	"""Errors and resulting keys for the settings form's current, unsaved values,
 	so it can warn while the admin edits instead of only when they save."""
 	frappe.has_permission("Tally Setu Settings", "write", throw=True)
@@ -75,25 +75,25 @@ def check_shortcuts(scheme, shortcuts):
 
 
 @frappe.whitelist()
-def check_my_shortcuts(scheme, shortcuts):
+def check_my_shortcuts(scheme: str | None = None, shortcuts: str | list | None = None):
 	"""The same for a user's own form: what their unsaved choices would resolve to
 	on top of the site's saved settings."""
 	return preview_user_settings(scheme, frappe.parse_json(shortcuts))
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_voucher(
-	payment_type,
-	amount,
-	mode_of_payment=None,
-	party_type=None,
-	party=None,
-	mode_of_payment_from=None,
-	mode_of_payment_to=None,
-	reference_no=None,
-	remarks=None,
-	posting_date=None,
-	company=None,
+	payment_type: str,
+	amount: float,
+	mode_of_payment: str | None = None,
+	party_type: str | None = None,
+	party: str | None = None,
+	mode_of_payment_from: str | None = None,
+	mode_of_payment_to: str | None = None,
+	reference_no: str | None = None,
+	remarks: str | None = None,
+	posting_date: str | None = None,
+	company: str | None = None,
 ):
 	"""Create and submit a standalone Payment Entry (no invoice references) —
 	the ERPNext equivalent of a Tally Payment/Receipt/Contra voucher.
@@ -150,15 +150,15 @@ def create_voucher(
 	return {"name": pe.name, "party": pe.party or pe.paid_from, "amount": pe.paid_amount}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_journal_voucher(
-	debit_account,
-	credit_account,
-	amount,
-	reference_no=None,
-	remarks=None,
-	posting_date=None,
-	company=None,
+	debit_account: str,
+	credit_account: str,
+	amount: float,
+	reference_no: str | None = None,
+	remarks: str | None = None,
+	posting_date: str | None = None,
+	company: str | None = None,
 ):
 	"""Create and submit a minimal two-line Journal Entry — the ERPNext
 	equivalent of a Tally Journal voucher: one Dr account, one Cr account,
@@ -245,16 +245,16 @@ def _create_item_voucher(
 	return {"name": doc.name, "party": doc.get(party_field), "amount": doc.grand_total}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_sales_voucher(
-	customer,
-	item_code,
-	qty,
-	rate,
-	reference_no=None,
-	remarks=None,
-	posting_date=None,
-	company=None,
+	customer: str,
+	item_code: str,
+	qty: float,
+	rate: float,
+	reference_no: str | None = None,
+	remarks: str | None = None,
+	posting_date: str | None = None,
+	company: str | None = None,
 ):
 	"""Create and submit a single-line Sales Invoice — the ERPNext
 	equivalent of a Tally Sales voucher (F8)."""
@@ -273,16 +273,16 @@ def create_sales_voucher(
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_purchase_voucher(
-	supplier,
-	item_code,
-	qty,
-	rate,
-	reference_no=None,
-	remarks=None,
-	posting_date=None,
-	company=None,
+	supplier: str,
+	item_code: str,
+	qty: float,
+	rate: float,
+	reference_no: str | None = None,
+	remarks: str | None = None,
+	posting_date: str | None = None,
+	company: str | None = None,
 ):
 	"""Create and submit a single-line Purchase Invoice — the ERPNext
 	equivalent of a Tally Purchase voucher (F9)."""
