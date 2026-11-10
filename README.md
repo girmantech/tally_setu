@@ -15,6 +15,17 @@ entry, for accountants moving from Tally to ERPNext.
 
 ![The Tally Setu Gateway of Tally screen: company details on the left, the menu with Create highlighted in the middle, and voucher keys on the right](docs/images/gateway-of-tally.jpg)
 
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/quick-voucher.jpg" alt="Quick Receipt voucher dialog with party, mode of payment and amount filled in"><br><b>One-screen vouchers</b></td>
+    <td width="50%"><img src="docs/images/day-book.jpg" alt="Day Book report with Date, Particulars, Vch Type, Vch No., Debit and Credit columns"><br><b>Day Book, in Tally's layout</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/field-help.jpg" alt="Customer form with help text saying the field was your Sundry Debtor ledger name in Tally"><br><b>Help in Tally's words</b></td>
+    <td width="50%"><img src="docs/images/my-shortcuts.jpg" alt="Shortcut settings form listing each voucher, its override key and the key in use"><br><b>Your own keys</b></td>
+  </tr>
+</table>
+
 ## Why Tally Setu
 
 Long-time Tally users are fast because they never leave the keyboard. Moving to ERPNext
