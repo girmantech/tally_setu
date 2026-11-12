@@ -81,6 +81,115 @@ def check_my_shortcuts(scheme: str | None = None, shortcuts: str | list | None =
 	return preview_user_settings(scheme, frappe.parse_json(shortcuts))
 
 
+CASH_BANK = ("Cash", "Bank")
+
+
+def _cash_or_bank_account(account, company):
+	"""`account` if it is a Cash or Bank ledger of `company` that can take postings,
+	else an error. The dialog only offers these, but the API is open to any caller."""
+	row = frappe.db.get_value(
+		"Account", account, ["company", "account_type", "is_group", "disabled"], as_dict=True
+	)
+	if not row or row.company != company or row.is_group or row.disabled or row.account_type not in CASH_BANK:
+		frappe.throw(_("{0} is not a Cash or Bank ledger of {1}").format(account, company))
+	return account
+
+
+@frappe.whitelist()
+def get_voucher_defaults():
+	"""What a new quick voucher starts with: the user's company, its currency and its
+	default Cash ledger, as Tally starts a Payment voucher on Cash."""
+	company = _default_company()
+	if not company:
+		return {}
+	cash, currency = frappe.get_cached_value("Company", company, ["default_cash_account", "default_currency"])
+	return {"company": company, "currency": currency, "cash_account": cash}
+
+
+@frappe.whitelist()
+def get_ledger_balance(
+	account: str | None = None,
+	party_type: str | None = None,
+	party: str | None = None,
+	company: str | None = None,
+):
+	"""A ledger's or party's balance today, as Tally shows "Cur Bal" under it.
+	Positive is Dr, negative is Cr. For an account, also its type, so the dialog can
+	tell a Bank ledger (which needs a reference) from a Cash one.
+
+	Anything the user may not see is left out rather than raised: the dialog asks on
+	every change, and an error there would pop up over the voucher being typed."""
+	from erpnext.accounts.utils import get_balance_on
+
+	company = _get_company(company)
+	# Balances are ledger figures: only for people who may read the ledger.
+	may_see_balance = frappe.has_permission("GL Entry", "read")
+
+	if party:
+		if party_type not in ("Customer", "Supplier"):
+			frappe.throw(_("Party Type must be Customer or Supplier"))
+		if not (may_see_balance and frappe.has_permission(party_type, "read", doc=party)):
+			return {}
+		return {"balance": get_balance_on(party_type=party_type, party=party, company=company)}
+
+	if not account:
+		frappe.throw(_("Give an account or a party"))
+	if not frappe.has_permission("Account", "read", doc=account):
+		return {}
+	out = {"account_type": frappe.get_cached_value("Account", account, "account_type")}
+	if may_see_balance:
+		out["balance"] = get_balance_on(account=account, company=company)
+	return out
+
+
+@frappe.whitelist()
+def get_item_rate(
+	item_code: str,
+	voucher: str,
+	party: str | None = None,
+	posting_date: str | None = None,
+	company: str | None = None,
+):
+	"""The rate ERPNext would put on a Sales or Purchase Invoice line for this item:
+	the selling or buying price list rate, with the party's own prices if it has any.
+	None when there is no price, so the dialog leaves the Rate box for the user."""
+	from erpnext.stock.get_item_details import get_item_details
+
+	if voucher not in ("sales", "purchase"):
+		frappe.throw(_("Voucher must be sales or purchase"))
+	frappe.has_permission("Item", "read", doc=item_code, throw=True)
+
+	company = _get_company(company)
+	selling = voucher == "sales"
+	currency = frappe.get_cached_value("Company", company, "default_currency")
+	ctx = frappe._dict(
+		item_code=item_code,
+		company=company,
+		doctype="Sales Invoice" if selling else "Purchase Invoice",
+		currency=currency,
+		price_list_currency=currency,
+		conversion_rate=1,
+		plc_conversion_rate=1,
+		conversion_factor=1,
+		qty=1,
+		is_pos=0,
+		update_stock=0,
+		transaction_date=posting_date or nowdate(),
+		price_list=frappe.db.get_single_value(
+			"Selling Settings" if selling else "Buying Settings",
+			"selling_price_list" if selling else "buying_price_list",
+		),
+	)
+	ctx["customer" if selling else "supplier"] = party
+
+	try:
+		details = get_item_details(ctx)
+	except frappe.ValidationError:
+		# A disabled or otherwise unusable item: saving the voucher reports why.
+		return {"rate": None}
+	return {"rate": flt(details.get("rate")) or flt(details.get("price_list_rate")) or None}
+
+
 @frappe.whitelist(methods=["POST"])
 def create_voucher(
 	payment_type: str,
@@ -90,6 +199,9 @@ def create_voucher(
 	party: str | None = None,
 	mode_of_payment_from: str | None = None,
 	mode_of_payment_to: str | None = None,
+	account: str | None = None,
+	account_from: str | None = None,
+	account_to: str | None = None,
 	reference_no: str | None = None,
 	remarks: str | None = None,
 	posting_date: str | None = None,
@@ -105,6 +217,10 @@ def create_voucher(
 	Contra (payment_type="Internal Transfer") has no party — both sides are
 	cash/bank accounts, resolved from mode_of_payment_from/mode_of_payment_to
 	instead of the single mode_of_payment used for Pay/Receive.
+
+	The Cash or Bank ledger can also be named directly, as Tally users do:
+	`account` for Pay/Receive, `account_from`/`account_to` for Contra. A named
+	ledger wins over a Mode of Payment.
 	"""
 	if payment_type not in ("Pay", "Receive", "Internal Transfer"):
 		frappe.throw(_("Payment Type must be Pay, Receive, or Internal Transfer"))
@@ -122,13 +238,19 @@ def create_voucher(
 	pe.company = company
 	pe.posting_date = posting_date or nowdate()
 
+	def ledger(account, mode):
+		if account:
+			return _cash_or_bank_account(account, company)
+		return get_bank_cash_account(mode, company).get("account")
+
 	if payment_type == "Internal Transfer":
-		pe.paid_from = get_bank_cash_account(mode_of_payment_from, company).get("account")
-		pe.paid_to = get_bank_cash_account(mode_of_payment_to, company).get("account")
+		pe.paid_from = ledger(account_from, mode_of_payment_from)
+		pe.paid_to = ledger(account_to, mode_of_payment_to)
 	else:
 		party_account = get_party_account(party_type, party, company)
-		bank_account = get_bank_cash_account(mode_of_payment, company).get("account")
-		pe.mode_of_payment = mode_of_payment
+		bank_account = ledger(account, mode_of_payment)
+		if mode_of_payment:
+			pe.mode_of_payment = mode_of_payment
 		pe.party_type = party_type
 		pe.party = party
 		pe.paid_from = party_account if payment_type == "Receive" else bank_account
@@ -142,7 +264,11 @@ def create_voucher(
 	if reference_no:
 		pe.reference_no = reference_no
 		pe.reference_date = posting_date or nowdate()
-	pe.remarks = remarks
+	# Without custom_remarks ERPNext replaces the narration with its own
+	# "Amount INR 10.0 received from ..." when the entry is saved.
+	if remarks:
+		pe.remarks = remarks
+		pe.custom_remarks = 1
 
 	pe.insert()
 	pe.submit()

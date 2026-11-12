@@ -60,8 +60,10 @@ const VOUCHER_HANDLERS = Object.fromEntries(
 VOUCHER_HANDLERS.gateway = {
 	description: __("Go to the Gateway of Tally"),
 	run: () => {
-		if (active_voucher_dialog?.dialog?.display) active_voucher_dialog.dialog.hide();
-		frappe.set_route("tally-setu");
+		const go = () => frappe.set_route("tally-setu");
+		// A voucher with something typed in asks before it is thrown away.
+		if (active_voucher_dialog?.dialog?.display) active_voucher_dialog.close(go);
+		else go();
 	},
 };
 

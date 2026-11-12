@@ -321,3 +321,169 @@ class TestMissingRecords(UnitTestCase):
 
 		with patch("frappe.get_cached_doc", side_effect=ImportError):
 			self.assertIsNone(get_user_settings("a@example.com"))
+
+
+def ledger(company="Test Co", account_type="Cash", is_group=0, disabled=0):
+	"""A row as frappe.db.get_value returns it for an Account."""
+	return frappe._dict(company=company, account_type=account_type, is_group=is_group, disabled=disabled)
+
+
+class TestCashOrBankLedger(ApiTestCase):
+	"""Tally users pick the Cash or Bank ledger itself, not a Mode of Payment."""
+
+	def test_receipt_posts_to_the_ledger_chosen(self):
+		with patch("frappe.db.get_value", return_value=ledger()):
+			api.create_voucher("Receive", 100, account="Cash - TC", party_type="Customer", party="Cust")
+
+		self.assertEqual(self.doc.paid_to, "Cash - TC")
+		self.assertEqual(self.doc.paid_from, "Debtors - TC")
+		self.assertIsNone(getattr(self.doc, "mode_of_payment", None))
+
+	def test_payment_posts_from_the_ledger_chosen(self):
+		with patch("frappe.db.get_value", return_value=ledger(account_type="Bank")):
+			api.create_voucher(
+				"Pay", 100, account="HDFC - TC", party_type="Supplier", party="Supp", reference_no="CHQ-1"
+			)
+
+		self.assertEqual(self.doc.paid_from, "HDFC - TC")
+		self.assertEqual(self.doc.paid_to, "Debtors - TC")
+
+	def test_contra_moves_money_between_the_two_ledgers_chosen(self):
+		with patch("frappe.db.get_value", return_value=ledger()):
+			api.create_voucher("Internal Transfer", 100, account_from="Cash - TC", account_to="Petty - TC")
+
+		self.assertEqual((self.doc.paid_from, self.doc.paid_to), ("Cash - TC", "Petty - TC"))
+
+	def test_a_ledger_that_is_not_cash_or_bank_is_refused(self):
+		with (
+			patch("frappe.db.get_value", return_value=ledger(account_type="Income Account")),
+			self.assertRaises(frappe.ValidationError),
+		):
+			api.create_voucher("Pay", 100, account="Sales - TC", party_type="Supplier", party="Supp")
+
+	def test_another_companys_ledger_is_refused(self):
+		with (
+			patch("frappe.db.get_value", return_value=ledger(company="Other Co")),
+			self.assertRaises(frappe.ValidationError),
+		):
+			api.create_voucher("Pay", 100, account="Cash - OC", party_type="Supplier", party="Supp")
+
+	def test_a_group_or_disabled_ledger_is_refused(self):
+		for row in (ledger(is_group=1), ledger(disabled=1)):
+			with patch("frappe.db.get_value", return_value=row), self.assertRaises(frappe.ValidationError):
+				api.create_voucher("Pay", 100, account="Cash - TC", party_type="Supplier", party="Supp")
+
+	def test_a_mode_of_payment_still_works(self):
+		api.create_voucher("Pay", 100, mode_of_payment="Cash", party_type="Supplier", party="Supp")
+
+		self.assertEqual(self.doc.paid_from, "Cash - TC")
+		self.assertEqual(self.doc.mode_of_payment, "Cash")
+
+
+class TestNarration(ApiTestCase):
+	def test_payment_keeps_the_narration_typed(self):
+		# Without custom_remarks ERPNext writes its own remarks over ours on save.
+		api.create_voucher(
+			"Pay", 100, mode_of_payment="Cash", party_type="Supplier", party="Supp", remarks="Rent for May"
+		)
+
+		self.assertEqual(self.doc.remarks, "Rent for May")
+		self.assertEqual(self.doc.custom_remarks, 1)
+
+	def test_payment_without_a_narration_lets_erpnext_write_one(self):
+		api.create_voucher("Pay", 100, mode_of_payment="Cash", party_type="Supplier", party="Supp")
+
+		self.assertIsNone(getattr(self.doc, "custom_remarks", None))
+
+
+class TestLedgerBalance(UnitTestCase):
+	def balance(self, may_read=True, **kwargs):
+		def has_permission(doctype, *args, **kw):
+			return may_read or doctype != "GL Entry"
+
+		with (
+			patch.object(api, "_get_company", return_value="Test Co"),
+			patch("frappe.has_permission", side_effect=has_permission),
+			patch("erpnext.accounts.utils.get_balance_on", return_value=-2500.0) as get_balance,
+			patch("frappe.get_cached_value", return_value="Bank"),
+		):
+			result = api.get_ledger_balance(**kwargs)
+		self.get_balance = get_balance
+		return result
+
+	def test_party_balance_for_that_company(self):
+		self.assertEqual(self.balance(party_type="Customer", party="Cust"), {"balance": -2500.0})
+		self.assertEqual(
+			self.get_balance.call_args.kwargs,
+			{"party_type": "Customer", "party": "Cust", "company": "Test Co"},
+		)
+
+	def test_account_balance_comes_with_its_type(self):
+		self.assertEqual(self.balance(account="HDFC - TC"), {"balance": -2500.0, "account_type": "Bank"})
+
+	def test_without_ledger_access_there_is_no_balance_and_no_error(self):
+		self.assertEqual(self.balance(may_read=False, party_type="Customer", party="Cust"), {})
+		# The type is still given: the dialog needs it to ask for a bank reference.
+		self.assertEqual(self.balance(may_read=False, account="HDFC - TC"), {"account_type": "Bank"})
+
+	def test_only_customers_and_suppliers(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.balance(party_type="Employee", party="EMP-1")
+
+
+class TestItemRate(UnitTestCase):
+	def rate(self, details=None, error=None, voucher="sales"):
+		with (
+			patch.object(api, "_get_company", return_value="Test Co"),
+			patch("frappe.has_permission", return_value=True),
+			patch("frappe.get_cached_value", return_value="INR"),
+			patch("frappe.db.get_single_value", return_value="Standard Selling"),
+			patch(
+				"erpnext.stock.get_item_details.get_item_details",
+				return_value=details,
+				side_effect=error,
+			) as get_details,
+		):
+			result = api.get_item_rate("ITEM-1", voucher, party="Cust")
+		self.ctx = get_details.call_args.args[0] if get_details.call_args else None
+		return result
+
+	def test_price_list_rate_when_no_rule_changes_it(self):
+		self.assertEqual(self.rate({"rate": 0, "price_list_rate": 100}), {"rate": 100})
+
+	def test_a_pricing_rule_rate_wins(self):
+		self.assertEqual(self.rate({"rate": 90, "price_list_rate": 100}), {"rate": 90})
+
+	def test_no_price_leaves_the_rate_to_the_user(self):
+		self.assertEqual(self.rate({"rate": 0, "price_list_rate": 0}), {"rate": None})
+
+	def test_an_unusable_item_gives_no_rate_rather_than_an_error(self):
+		self.assertEqual(self.rate(error=frappe.ValidationError("Item disabled")), {"rate": None})
+
+	def test_sales_asks_as_a_sales_invoice_for_the_customer(self):
+		self.rate({"rate": 0, "price_list_rate": 1})
+		self.assertEqual((self.ctx.doctype, self.ctx.customer), ("Sales Invoice", "Cust"))
+
+	def test_purchase_asks_as_a_purchase_invoice_for_the_supplier(self):
+		self.rate({"rate": 0, "price_list_rate": 1}, voucher="purchase")
+		self.assertEqual((self.ctx.doctype, self.ctx.supplier), ("Purchase Invoice", "Cust"))
+
+	def test_other_vouchers_are_refused(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.rate(voucher="journal")
+
+
+class TestVoucherDefaults(UnitTestCase):
+	def test_company_currency_and_cash_ledger(self):
+		with (
+			patch.object(api, "_default_company", return_value="Test Co"),
+			patch("frappe.get_cached_value", return_value=("Cash - TC", "INR")),
+		):
+			self.assertEqual(
+				api.get_voucher_defaults(),
+				{"company": "Test Co", "currency": "INR", "cash_account": "Cash - TC"},
+			)
+
+	def test_no_company_gives_nothing(self):
+		with patch.object(api, "_default_company", return_value=None):
+			self.assertEqual(api.get_voucher_defaults(), {})
