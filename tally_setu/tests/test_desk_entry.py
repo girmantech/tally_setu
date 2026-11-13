@@ -77,11 +77,15 @@ class TestTileSwap(UnitTestCase):
 	def run_patch(self, existing=None, tile_exists=False, highest=4):
 		"""Run the patch against a pretend site; returns what it deleted and made."""
 		made = []
+		asked = []
 
 		def get_value(doctype, filters, fields=None, as_dict=False):
-			if fields == "max(idx)":
-				return highest
+			asked.append(fields)
 			return existing
+
+		def get_all(doctype, **kwargs):
+			asked.append(kwargs.get("fields"))
+			return [] if highest is None else [highest]
 
 		class Doc:
 			def __init__(self, values):
@@ -92,13 +96,24 @@ class TestTileSwap(UnitTestCase):
 
 		with (
 			patch("frappe.db.get_value", side_effect=get_value),
+			patch("frappe.get_all", side_effect=get_all),
 			patch("frappe.db.exists", return_value=tile_exists),
 			patch("frappe.db.delete") as delete_rows,
 			patch.object(frappe.cache, "delete_key"),
 			patch("frappe.get_doc", side_effect=lambda values: Doc(values)),
 		):
 			swap.execute()
+		self.asked = asked
 		return delete_rows, made
+
+	def test_no_query_is_an_sql_function_written_as_a_string(self):
+		# Newer Frappe refuses "max(idx)" and the like in a select, which stopped this
+		# patch on a customer's site. Both lookups the patch can make are checked.
+		self.run_patch(existing=None)
+
+		for fields in self.asked:
+			for field in [fields] if isinstance(fields, str) else fields or []:
+				self.assertNotIn("(", str(field), "an SQL function in a select")
 
 	def test_a_site_with_the_old_icon_loses_it_and_gets_the_tile_in_its_place(self):
 		old = frappe._dict(icon_type="Link", app="tally_setu", idx=11)
@@ -119,6 +134,11 @@ class TestTileSwap(UnitTestCase):
 
 		delete_rows.assert_not_called()
 		self.assertEqual(made[0]["idx"], 5)
+
+	def test_a_site_with_no_app_tiles_at_all_gets_the_first_position(self):
+		_, made = self.run_patch(existing=None, highest=None)
+
+		self.assertEqual(made[0]["idx"], 1)
 
 	def test_a_site_that_already_has_the_tile_is_left_alone(self):
 		old = frappe._dict(icon_type="App", app="tally_setu", idx=3)

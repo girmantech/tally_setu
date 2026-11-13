@@ -38,7 +38,12 @@ def execute():
 
 	tile = details[0]
 	if position is None:
-		position = (frappe.db.get_value("Desktop Icon", {"icon_type": "App"}, "max(idx)") or 0) + 1
+		# After the other app tiles. Not frappe.db.get_value(..., "max(idx)"): newer Frappe
+		# refuses an SQL function written as a string.
+		last = frappe.get_all(
+			"Desktop Icon", filters={"icon_type": "App"}, pluck="idx", order_by="idx desc", limit=1
+		)
+		position = (last[0] if last else 0) + 1
 
 	frappe.get_doc(
 		{
