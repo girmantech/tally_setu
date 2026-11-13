@@ -12,8 +12,6 @@ Same Gateway. Same F-keys. Real ERPNext underneath.
 
 </div>
 
-![The Tally Setu Gateway of Tally screen: company details on the left, the menu with Create highlighted in the middle, and voucher keys on the right](docs/images/gateway-of-tally.jpg)
-
 ## Why Tally Setu
 
 Accountants are fast in Tally because they never leave the keyboard. *Setu* means bridge:
@@ -28,12 +26,12 @@ it brings that speed to ERPNext, so your team moves over without starting from z
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/quick-voucher.jpg" alt="Quick Receipt voucher dialog with party, mode of payment and amount filled in"><br><b>One-screen vouchers</b></td>
-    <td width="50%"><img src="docs/images/day-book.jpg" alt="Day Book report with Date, Particulars, Vch Type, Vch No., Debit and Credit columns"><br><b>Day Book, in Tally's layout</b></td>
+    <td width="50%" valign="top"><img src="docs/images/gateway-of-tally.jpg" alt="The Tally Setu Gateway of Tally screen: company details on the left, the menu with Create highlighted in the middle, and voucher keys on the right"><br><b>Tally UI in ERPNext</b></td>
+    <td width="50%" valign="top"><img src="docs/images/quick-voucher.jpg" alt="Quick Payment voucher dialog with the Cash ledger, party, current balances, date, amount and narration"><br><b>One-screen vouchers</b></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/field-help.jpg" alt="Customer form with help text saying the field was your Sundry Debtor ledger name in Tally"><br><b>Help in Tally's words</b></td>
-    <td width="50%"><img src="docs/images/my-shortcuts.jpg" alt="Shortcut settings form listing each voucher, its override key and the key in use"><br><b>Your own keys</b></td>
+    <td width="50%" valign="top"><img src="docs/images/day-book.jpg" alt="Day Book report with Date, Particulars, Vch Type, Vch No., Debit and Credit columns"><br><b>Day Book, in Tally's layout</b></td>
+    <td width="50%" valign="top"><img src="docs/images/field-help.jpg" alt="Customer form with help text saying the field was your Sundry Debtor ledger name in Tally"><br><b>Help in Tally's words</b></td>
   </tr>
 </table>
 
