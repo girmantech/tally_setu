@@ -56,7 +56,7 @@ it brings that speed to ERPNext, so your team moves over without starting from z
 Needs Frappe v16 and ERPNext v16.
 
 ```bash
-bench get-app https://github.com/girish3/tally_setu --branch version-16
+bench get-app https://github.com/girmantech/tally_setu --branch version-16
 bench --site your-site install-app tally_setu
 ```
 
