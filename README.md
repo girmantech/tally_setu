@@ -12,6 +12,8 @@ Same Gateway. Same F-keys. Real ERPNext underneath.
 
 </div>
 
+![The Tally Setu Gateway of Tally screen: company details on the left, the menu with Create highlighted in the middle, and voucher keys on the right](docs/images/gateway-of-tally.jpg)
+
 ## Why Tally Setu
 
 Accountants are fast in Tally because they never leave the keyboard. *Setu* means bridge:
