@@ -10,16 +10,17 @@ app_license = "mit"
 
 # required_apps = []
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "quick_entry",
-# 		"logo": "/assets/quick_entry/logo.png",
-# 		"title": "Quick Entry",
-# 		"route": "/quick_entry",
-# 		"has_permission": "quick_entry.api.permission.has_app_permission"
-# 	}
-# ]
+# Each item in the list will be shown as an app in the apps page.
+# Frappe 16's home screen lists only apps that declare this hook; without it the app, and the
+# Tally Setu workspace inside it, has no tile. The tile opens the Gateway of Tally workspace.
+add_to_apps_screen = [
+	{
+		"name": "tally_setu",
+		"logo": "/assets/tally_setu/images/tally-setu.svg",
+		"title": "Tally Setu",
+		"route": "/desk/tally-setu",
+	}
+]
 
 # Includes in <head>
 # ------------------
@@ -98,7 +99,12 @@ fixtures = [{"doctype": "Property Setter", "filters": [["module", "=", "Tally Se
 
 # before_install = "quick_entry.install.before_install"
 after_install = "tally_setu.install.ensure_settings_rows"
-after_migrate = "tally_setu.install.ensure_settings_rows"
+after_migrate = [
+	"tally_setu.install.ensure_settings_rows",
+	"tally_setu.install.open_tile_in_same_tab",
+]
+# Frappe makes the app's tile in its own after_app_install; this runs after it.
+after_app_install = "tally_setu.install.open_tile_in_same_tab"
 
 # Uninstallation
 # ------------
@@ -267,4 +273,3 @@ after_migrate = "tally_setu.install.ensure_settings_rows"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-

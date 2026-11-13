@@ -1,7 +1,12 @@
 import json
 from pathlib import Path
+from unittest.mock import patch
 
+import frappe
 from frappe.tests import UnitTestCase
+
+from tally_setu import hooks
+from tally_setu.patches import replace_desktop_icon_with_app_tile as swap
 
 APP_DIR = Path(__file__).parent.parent
 
@@ -11,20 +16,37 @@ def load(*parts):
 
 
 class TestDeskEntry(UnitTestCase):
-	"""The icon on the Desk home screen and the sidebar it opens are plain files
-	Frappe syncs on migrate; these keep them pointing at each other and at the
-	workspace, since a typo only shows up as a missing icon."""
+	"""The tile on the Desk home screen and the sidebar it opens. The tile comes from the
+	app's `add_to_apps_screen` hook, and the sidebar is a plain file Frappe syncs on
+	migrate; these keep them pointing at each other and at the workspace, since a typo
+	only shows up as a missing tile."""
 
-	def test_desktop_icon_opens_the_apps_sidebar(self):
-		icon = load("desktop_icon", "tally_setu.json")
-		sidebar = load("workspace_sidebar", "tally_setu.json")
+	def test_the_app_declares_a_tile_that_opens_the_workspace(self):
+		(tile,) = hooks.add_to_apps_screen
+		workspace = load("tally_setu", "workspace", "tally_setu", "tally_setu.json")
 
-		self.assertEqual(icon["link_type"], "Workspace Sidebar")
-		self.assertEqual(icon["link_to"], sidebar["name"])
-		self.assertEqual(icon["app"], "tally_setu")
-		self.assertEqual(icon["standard"], 1)
-		self.assertEqual(icon["hidden"], 0)
-		self.assertFalse(icon["parent_icon"], "a top-level icon, not tucked inside a folder")
+		self.assertEqual(tile["name"], hooks.app_name)
+		self.assertEqual(tile["title"], hooks.app_title)
+		self.assertEqual(tile["route"], "/desk/" + workspace["name"].lower().replace(" ", "-"))
+
+	def test_the_tiles_logo_is_a_file_the_app_ships(self):
+		(tile,) = hooks.add_to_apps_screen
+		prefix = f"/assets/{hooks.app_name}/"
+
+		self.assertTrue(tile["logo"].startswith(prefix))
+		self.assertTrue(APP_DIR.joinpath("public", tile["logo"][len(prefix) :]).is_file())
+
+	def test_no_standard_icon_takes_the_name_the_tile_needs(self):
+		# An icon's name is its label and must be unique: a shipped icon called
+		# "Tally Setu" would stop Frappe making the app's tile, silently.
+		for path in APP_DIR.glob("desktop_icon/*.json"):
+			self.assertNotEqual(json.loads(path.read_text())["label"], hooks.app_title, path.name)
+
+	def test_the_tile_swap_runs_after_models_sync(self):
+		patches = (APP_DIR / "patches.txt").read_text()
+		after_sync = patches.split("[post_model_sync]")[1]
+
+		self.assertIn("tally_setu.patches.replace_desktop_icon_with_app_tile", after_sync)
 
 	def test_sidebar_starts_at_the_workspace(self):
 		sidebar = load("workspace_sidebar", "tally_setu.json")
@@ -47,3 +69,61 @@ class TestDeskEntry(UnitTestCase):
 		for item in sidebar["items"]:
 			if item["type"] == "Link":
 				self.assertTrue(item.get("link_to"), item["label"])
+
+
+class TestTileSwap(UnitTestCase):
+	"""The patch that gives a site, which had Tally Setu before, its tile."""
+
+	def run_patch(self, existing=None, tile_exists=False, highest=4):
+		"""Run the patch against a pretend site; returns what it deleted and made."""
+		made = []
+
+		def get_value(doctype, filters, fields=None, as_dict=False):
+			if fields == "max(idx)":
+				return highest
+			return existing
+
+		class Doc:
+			def __init__(self, values):
+				made.append(values)
+
+			def insert(self, **kwargs):
+				return self
+
+		with (
+			patch("frappe.db.get_value", side_effect=get_value),
+			patch("frappe.db.exists", return_value=tile_exists),
+			patch("frappe.db.delete") as delete_rows,
+			patch.object(frappe.cache, "delete_key"),
+			patch("frappe.get_doc", side_effect=lambda values: Doc(values)),
+		):
+			swap.execute()
+		return delete_rows, made
+
+	def test_a_site_with_the_old_icon_loses_it_and_gets_the_tile_in_its_place(self):
+		old = frappe._dict(icon_type="Link", app="tally_setu", idx=11)
+
+		delete_rows, made = self.run_patch(existing=old)
+
+		self.assertIn(("Desktop Icon", {"name": "Tally Setu"}), [c.args for c in delete_rows.call_args_list])
+		(tile,) = made
+		self.assertEqual(
+			(tile["icon_type"], tile["link_type"], tile["link_to"], tile["app"], tile["idx"]),
+			("App", "Workspace Sidebar", "Tally Setu", "tally_setu", 11),
+		)
+		self.assertNotIn("link", tile)
+		self.assertEqual(tile["logo_url"], "/assets/tally_setu/images/tally-setu.svg")
+
+	def test_a_site_with_no_icon_gets_the_tile_after_the_others(self):
+		delete_rows, made = self.run_patch(existing=None, highest=4)
+
+		delete_rows.assert_not_called()
+		self.assertEqual(made[0]["idx"], 5)
+
+	def test_a_site_that_already_has_the_tile_is_left_alone(self):
+		old = frappe._dict(icon_type="App", app="tally_setu", idx=3)
+
+		delete_rows, made = self.run_patch(existing=old, tile_exists=True)
+
+		delete_rows.assert_not_called()
+		self.assertEqual(made, [])
