@@ -51,6 +51,16 @@ it brings that speed to ERPNext, so your team moves over without starting from z
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | Create | Alter | Chart of Accounts | Vouchers | Day Book | Balance Sheet | Profit & Loss | Your shortcuts |
 
+**Inside a voucher**
+
+| `Enter` | `Ctrl+A` | `F2` | `PageUp` / `PageDown` | `Esc` |
+|:---:|:---:|:---:|:---:|:---:|
+| Next field; on an empty line, end the list | Save | Date | Earlier vouchers | Quit |
+
+Sales and Purchase take many items and preview the taxes before you save. Journal takes many
+Dr and Cr lines and shows the difference. Receipt and Payment settle the party's pending
+bills, oldest first, and keep the rest as an advance.
+
 ## Install
 
 Needs Frappe v16 and ERPNext v16.

@@ -296,3 +296,75 @@ body.ts-gw-has-start .ts-gw-screen .ts-gw-open-start {
 		gap: 8px 16px;
 	}
 }
+
+/* The quick voucher's grids (items, Dr/Cr lines, bills) and totals: compact rows, like
+   the lines of a Tally voucher. */
+.ts-voucher .ts-lines-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 4px;
+}
+
+.ts-voucher .ts-lines-table th {
+	padding: 4px 6px;
+	font-weight: 500;
+	font-size: var(--text-sm, 12px);
+	color: var(--text-muted);
+	border-bottom: 1px solid var(--border-color);
+}
+
+.ts-voucher .ts-lines-table td {
+	padding: 3px 4px;
+	vertical-align: middle;
+	overflow: visible;
+}
+
+.ts-voucher .ts-lines-table .form-group {
+	margin-bottom: 0;
+}
+
+.ts-voucher .ts-lines-remove-col {
+	width: 28px;
+	text-align: center;
+}
+
+.ts-voucher .ts-totals {
+	margin-left: auto;
+	min-width: 280px;
+}
+
+.ts-voucher .ts-totals td {
+	padding: 2px 6px;
+}
+
+.ts-voucher .ts-totals td:last-child {
+	text-align: right;
+}
+
+.ts-voucher .ts-bills-title,
+.ts-voucher .ts-history-title {
+	margin-bottom: 6px;
+	font-weight: 500;
+}
+
+.ts-voucher .ts-bills-summary {
+	margin-top: 4px;
+	font-size: var(--text-sm, 12px);
+}
+
+.ts-voucher .ts-history {
+	margin-bottom: 12px;
+	padding: 10px 12px;
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	background: var(--subtle-fg, var(--bg-light-gray));
+}
+
+.ts-voucher .ts-history-table td {
+	padding: 2px 12px 2px 0;
+	vertical-align: top;
+}
+
+.ts-voucher .ts-history-table td:first-child {
+	color: var(--text-muted);
+}
