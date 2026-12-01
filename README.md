@@ -29,7 +29,7 @@ it brings that speed to ERPNext, so your team moves over without starting from z
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/gateway-of-tally.jpg" alt="The Tally Setu Gateway of Tally screen: company details on the left, the menu with Create highlighted in the middle, and voucher keys on the right"><br><b>Tally UI in ERPNext</b></td>
-    <td width="50%" valign="top"><img src="docs/images/quick-voucher.jpg" alt="Quick Payment voucher dialog with the Cash ledger, party, current balances, date, amount and narration"><br><b>One-screen vouchers</b></td>
+    <td width="50%" valign="top"><img src="docs/images/quick-voucher.jpg" alt="Quick Receipt voucher dialog with the Cash ledger, customer, current balances, amount, the customer's pending bills settled oldest first with the rest kept as an advance, and narration"><br><b>One-screen vouchers</b></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/day-book.jpg" alt="Day Book report with Date, Particulars, Vch Type, Vch No., Debit and Credit columns"><br><b>Day Book, in Tally's layout</b></td>
@@ -50,6 +50,16 @@ it brings that speed to ERPNext, so your team moves over without starting from z
 | `C` | `A` | `H` | `V` | `K` | `B` | `P` | `T` |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | Create | Alter | Chart of Accounts | Vouchers | Day Book | Balance Sheet | Profit & Loss | Your shortcuts |
+
+**Inside a voucher**
+
+| `Enter` | `Ctrl+A` | `F2` | `PageUp` / `PageDown` | `Esc` |
+|:---:|:---:|:---:|:---:|:---:|
+| Next field; on an empty line, end the list | Save | Date | Earlier vouchers | Quit |
+
+Sales and Purchase take many items and preview the taxes before you save. Journal takes many
+Dr and Cr lines and shows the difference. Receipt and Payment settle the party's pending
+bills, oldest first, and keep the rest as an advance.
 
 ## Install
 

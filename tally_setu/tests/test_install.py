@@ -39,3 +39,27 @@ class TestEnsureSettingsRows(UnitTestCase):
 
 		self.assertEqual(settings.allow_user_shortcuts, 0)
 		self.assertFalse(settings.saved)
+
+
+class TestRemoveSidebar(UnitTestCase):
+	def test_the_apps_sidebar_is_deleted(self):
+		with (
+			patch("frappe.db.table_exists", return_value=True),
+			patch("frappe.get_all", return_value=["Tally Setu"]) as get_all,
+			patch("frappe.delete_doc") as delete_doc,
+		):
+			install.remove_sidebar()
+
+		self.assertEqual(get_all.call_args.kwargs["filters"], {"app": "tally_setu"})
+		delete_doc.assert_called_once_with(
+			"Workspace Sidebar", "Tally Setu", ignore_permissions=True, force=True
+		)
+
+	def test_nothing_to_do_where_frappe_has_no_sidebars(self):
+		with (
+			patch("frappe.db.table_exists", return_value=False),
+			patch("frappe.get_all") as get_all,
+		):
+			install.remove_sidebar()
+
+		get_all.assert_not_called()

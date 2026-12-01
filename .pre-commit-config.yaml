@@ -8,7 +8,7 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        files: "quick_entry.*"
+        files: "tally_setu.*"
         exclude: ".*json$|.*txt$|.*csv|.*md|.*svg"
       - id: check-merge-conflict
       - id: check-ast
@@ -38,11 +38,11 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
             (?x)^(
-                quick_entry/public/dist/.*|
+                tally_setu/public/dist/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
-                quick_entry/templates/includes/.*|
-                quick_entry/public/js/lib/.*
+                tally_setu/templates/includes/.*|
+                tally_setu/public/js/lib/.*
             )$
 
 
@@ -55,12 +55,12 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
             (?x)^(
-                quick_entry/public/dist/.*|
+                tally_setu/public/dist/.*|
                 cypress/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
-                quick_entry/templates/includes/.*|
-                quick_entry/public/js/lib/.*
+                tally_setu/templates/includes/.*|
+                tally_setu/public/js/lib/.*
             )$
 
 ci:
