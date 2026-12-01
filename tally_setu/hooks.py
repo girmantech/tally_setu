@@ -1,6 +1,6 @@
 app_name = "tally_setu"
 app_title = "Tally Setu"
-app_publisher = "Girish Budhwani"
+app_publisher = "Girman Tech"
 app_description = "Tally-style keyboard voucher entry for ERPNext"
 app_email = "girishiitj@gmail.com"
 app_license = "mit"
@@ -104,7 +104,7 @@ after_migrate = "tally_setu.install.ensure_settings_rows"
 # Uninstallation
 # ------------
 
-# before_uninstall = "tally_setu.uninstall.before_uninstall"
+before_uninstall = "tally_setu.install.remove_sidebar"
 # after_uninstall = "tally_setu.uninstall.after_uninstall"
 
 # Integration Setup

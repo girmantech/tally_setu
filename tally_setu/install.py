@@ -17,3 +17,14 @@ def ensure_settings_rows():
 		settings.allow_user_shortcuts = 1
 
 	settings.save(ignore_permissions=True)
+
+
+def remove_sidebar():
+	"""Take the app's Workspace Sidebar away on uninstall. Frappe 16 means to do
+	this itself, but does it after the uninstall is saved and never saves it, so
+	the sidebar was left behind. Here, before the uninstall, it is saved with the
+	rest. Newer Frappe has no Workspace Sidebar at all, hence the check."""
+	if not frappe.db.table_exists("Workspace Sidebar"):
+		return
+	for name in frappe.get_all("Workspace Sidebar", filters={"app": "tally_setu"}, pluck="name"):
+		frappe.delete_doc("Workspace Sidebar", name, ignore_permissions=True, force=True)

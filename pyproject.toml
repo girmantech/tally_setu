@@ -1,7 +1,7 @@
 [project]
 name = "tally_setu"
 authors = [
-    { name = "Girish Budhwani", email = "girishiitj@gmail.com"}
+    { name = "Girman Tech", email = "girishiitj@gmail.com"}
 ]
 description = "Tally-style keyboard voucher entry for ERPNext"
 requires-python = ">=3.14"
