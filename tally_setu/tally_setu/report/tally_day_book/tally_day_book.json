@@ -10,14 +10,14 @@
  "is_standard": "Yes",
  "json": "{}",
  "letter_head": null,
- "modified": "2026-10-28 15:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Tally Setu",
- "name": "Day Book",
+ "name": "Tally Day Book",
  "owner": "Administrator",
  "prepared_report": 0,
  "ref_doctype": "GL Entry",
- "report_name": "Day Book",
+ "report_name": "Tally Day Book",
  "report_type": "Script Report",
  "roles": [
   {

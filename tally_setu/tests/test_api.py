@@ -299,11 +299,15 @@ class TestBoot(UnitTestCase):
 		with (
 			patch("frappe.session", SimpleNamespace(user="a@example.com")),
 			patch.object(boot, "resolve_for_user", return_value=[{"action": "pay", "key": "f2"}]) as resolve,
+			patch.object(boot, "day_book_report", return_value="Tally Day Book"),
 		):
 			boot.boot_session(bootinfo)
 
 		resolve.assert_called_once_with("a@example.com")
-		self.assertEqual(bootinfo.tally_setu, {"shortcuts": [{"action": "pay", "key": "f2"}]})
+		self.assertEqual(
+			bootinfo.tally_setu,
+			{"shortcuts": [{"action": "pay", "key": "f2"}], "day_book": "Tally Day Book"},
+		)
 
 	def test_guests_get_nothing(self):
 		from tally_setu import boot

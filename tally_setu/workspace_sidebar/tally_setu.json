@@ -88,7 +88,7 @@
    "indent": 0,
    "keep_closed": 0,
    "label": "Day Book",
-   "link_to": "Day Book",
+   "link_to": "Tally Day Book",
    "link_type": "Report",
    "show_arrow": 0,
    "type": "Link"
@@ -170,7 +170,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-29 08:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Tally Setu",
  "name": "Tally Setu",

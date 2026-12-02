@@ -1,10 +1,14 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import frappe
 from frappe.tests import UnitTestCase
 
-from tally_setu.tally_setu.report.day_book.day_book import (
+from tally_setu import boot
+from tally_setu.patches import remove_old_day_book
+from tally_setu.tally_setu.report.tally_day_book.tally_day_book import (
 	build_rows,
 	execute,
 	get_columns,
@@ -12,7 +16,7 @@ from tally_setu.tally_setu.report.day_book.day_book import (
 )
 
 APP_DIR = Path(__file__).parent.parent
-REPORT_DIR = APP_DIR / "tally_setu" / "report" / "day_book"
+REPORT_DIR = APP_DIR / "tally_setu" / "report" / "tally_day_book"
 
 
 def line(
@@ -170,23 +174,108 @@ class TestReportShape(UnitTestCase):
 
 class TestReportFiles(UnitTestCase):
 	def test_definition(self):
-		report = json.loads((REPORT_DIR / "day_book.json").read_text())
+		report = json.loads((REPORT_DIR / "tally_day_book.json").read_text())
 
 		self.assertEqual((report["report_type"], report["ref_doctype"]), ("Script Report", "GL Entry"))
+		# Not "Day Book": ERPNext 16.60 and later have a report of that name.
 		self.assertEqual(
-			(report["is_standard"], report["name"], report["module"]), ("Yes", "Day Book", "Tally Setu")
+			(report["is_standard"], report["name"], report["report_name"], report["module"]),
+			("Yes", "Tally Day Book", "Tally Day Book", "Tally Setu"),
 		)
 		self.assertEqual(report["add_total_row"], 1)
 		self.assertIn("Accounts User", [r["role"] for r in report["roles"]])
 
 	def test_the_filters_script_is_named_for_the_report(self):
-		self.assertIn('frappe.query_reports["Day Book"]', (REPORT_DIR / "day_book.js").read_text())
+		self.assertIn(
+			'frappe.query_reports["Tally Day Book"]', (REPORT_DIR / "tally_day_book.js").read_text()
+		)
+
+	def test_it_hands_over_to_erpnexts_day_book_where_there_is_one(self):
+		script = (REPORT_DIR / "tally_day_book.js").read_text()
+
+		self.assertIn("frappe.boot.tally_setu?.day_book", script)
+		self.assertIn("frappe.route_flags.replace_route = true", script)
 
 	def test_k_on_the_gateway_opens_it(self):
 		gateway = (APP_DIR / "public" / "js" / "gateway.js").read_text()
 		workspace = (APP_DIR / "tally_setu" / "workspace" / "tally_setu" / "tally_setu.json").read_text()
 
-		self.assertIn(
-			'letter: "k", id: "day-book", label: "Day Book", go: ["query-report", "Day Book"]', gateway
+		# Whichever Day Book the server chose: ERPNext's or Tally Setu's.
+		self.assertIn('id: "day-book"', gateway)
+		self.assertIn('frappe.boot.tally_setu?.day_book || "Tally Day Book"', gateway)
+		# The menu row goes the same way, not to a fixed report.
+		self.assertIn("<a class='ts-gw-item ts-gateway ts-go-day-book'>Day Boo<b>K</b></a>", workspace)
+		self.assertNotIn("query-report/Day Book", workspace)
+
+	def test_fixed_links_open_tally_setus_report(self):
+		# Links saved in files can't tell the ERPNext version apart; they open "Tally
+		# Day Book", which hands over to ERPNext's where there is one.
+		workspace = json.loads(
+			(APP_DIR / "tally_setu" / "workspace" / "tally_setu" / "tally_setu.json").read_text()
 		)
-		self.assertIn("/desk/query-report/Day Book'>Day Boo<b>K</b></a>", workspace)
+		step = json.loads(
+			(
+				APP_DIR / "tally_setu" / "onboarding_step" / "view_your_day_book" / "view_your_day_book.json"
+			).read_text()
+		)
+		reports = {link["link_to"] for link in workspace["links"] if link.get("link_type") == "Report"}
+
+		self.assertIn("Tally Day Book", reports)
+		self.assertNotIn("Day Book", reports)
+		self.assertEqual(step["reference_report"], "Tally Day Book")
+
+
+class TestWhichDayBook(UnitTestCase):
+	"""ERPNext 16.60 and later have a Day Book of their own; earlier ones get Tally Setu's."""
+
+	def choose(self, found):
+		with patch("frappe.db.get_value", return_value=found) as get_value:
+			chosen = boot.day_book_report()
+		return chosen, get_value.call_args.args[1]
+
+	def test_erpnexts_where_it_has_one(self):
+		chosen, filters = self.choose("Day Book")
+
+		self.assertEqual(chosen, "Day Book")
+		# Only ERPNext's: a standard Accounts report, switched on. An old record of Tally
+		# Setu's own (module Tally Setu) doesn't count.
+		self.assertEqual(
+			filters, {"name": "Day Book", "module": "Accounts", "is_standard": "Yes", "disabled": 0}
+		)
+
+	def test_tally_setus_on_earlier_erpnext(self):
+		self.assertEqual(self.choose(None)[0], "Tally Day Book")
+
+	def test_sent_to_the_browser_at_login(self):
+		bootinfo = SimpleNamespace()
+		with (
+			patch("frappe.session", SimpleNamespace(user="someone@example.com")),
+			patch.object(boot, "resolve_for_user", return_value=[]),
+			patch.object(boot, "day_book_report", return_value="Day Book"),
+		):
+			boot.boot_session(bootinfo)
+
+		self.assertEqual(bootinfo.tally_setu["day_book"], "Day Book")
+
+
+class TestOldDayBookPatch(UnitTestCase):
+	def run_patch(self, module):
+		with (
+			patch("frappe.db.get_value", return_value=module),
+			patch("frappe.db.delete") as delete,
+		):
+			remove_old_day_book.execute()
+		return delete
+
+	def test_tally_setus_old_record_goes(self):
+		delete = self.run_patch("Tally Setu")
+
+		deleted = [c.args[0] for c in delete.call_args_list]
+		self.assertEqual(deleted, ["Has Role", "Report Column", "Report Filter", "Custom Role", "Report"])
+		self.assertEqual(delete.call_args_list[-1].args[1], {"name": "Day Book"})
+
+	def test_erpnexts_day_book_stays(self):
+		self.run_patch("Accounts").assert_not_called()
+
+	def test_nothing_to_do_on_a_fresh_site(self):
+		self.run_patch(None).assert_not_called()

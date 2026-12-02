@@ -112,7 +112,17 @@ export function setup_gateway(open_voucher) {
 							indicator: "orange",
 					  }),
 		},
-		{ letter: "k", id: "day-book", label: "Day Book", go: ["query-report", "Day Book"] },
+		{
+			letter: "k",
+			id: "day-book",
+			label: "Day Book",
+			// ERPNext's own where it has one (16.60 and later), else Tally Setu's.
+			go: () =>
+				frappe.set_route(
+					"query-report",
+					frappe.boot.tally_setu?.day_book || "Tally Day Book"
+				),
+		},
 		{
 			letter: "b",
 			id: "balance-sheet",
