@@ -61,6 +61,9 @@ Sales and Purchase take many items and preview the taxes before you save. Journa
 Dr and Cr lines and shows the difference. Receipt and Payment settle the party's pending
 bills, oldest first, and keep the rest as an advance.
 
+`K` opens ERPNext's own Day Book on ERPNext 16.60 and later, and Tally Setu's, in Tally's
+layout, on earlier versions.
+
 ## Install
 
 Needs Frappe v16 and ERPNext v16.

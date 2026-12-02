@@ -108,7 +108,8 @@ export class VoucherHistory {
 				</table>`
 			)
 			.show();
-		// It sits at the foot of the voucher, often below the fold.
-		this.$wrapper[0].scrollIntoView({ block: "nearest" });
+		// It sits at the foot of the voucher, often below the fold, and the dialog's
+		// footer (with the save button) stays over the bottom edge: bring it to the middle.
+		this.$wrapper[0].scrollIntoView({ block: "center" });
 	}
 }

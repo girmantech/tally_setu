@@ -299,11 +299,15 @@ class TestBoot(UnitTestCase):
 		with (
 			patch("frappe.session", SimpleNamespace(user="a@example.com")),
 			patch.object(boot, "resolve_for_user", return_value=[{"action": "pay", "key": "f2"}]) as resolve,
+			patch.object(boot, "day_book_report", return_value="Tally Day Book"),
 		):
 			boot.boot_session(bootinfo)
 
 		resolve.assert_called_once_with("a@example.com")
-		self.assertEqual(bootinfo.tally_setu, {"shortcuts": [{"action": "pay", "key": "f2"}]})
+		self.assertEqual(
+			bootinfo.tally_setu,
+			{"shortcuts": [{"action": "pay", "key": "f2"}], "day_book": "Tally Day Book"},
+		)
 
 	def test_guests_get_nothing(self):
 		from tally_setu import boot
@@ -438,10 +442,11 @@ class TestLedgerBalance(UnitTestCase):
 
 
 class TestItemRate(UnitTestCase):
-	def rate(self, details=None, error=None, voucher="sales"):
+	def rate(self, details=None, error=None, voucher="sales", exists=True):
 		with (
 			patch.object(api, "_get_company", return_value="Test Co"),
 			patch("frappe.has_permission", return_value=True),
+			patch("frappe.db.exists", return_value=exists),
 			patch("frappe.get_cached_value", return_value="INR"),
 			patch("frappe.db.get_single_value", return_value="Standard Selling"),
 			patch(
@@ -453,6 +458,11 @@ class TestItemRate(UnitTestCase):
 			result = api.get_item_rate("ITEM-1", voucher, party="Cust")
 		self.ctx = get_details.call_args.args[0] if get_details.call_args else None
 		return result
+
+	def test_no_rate_and_no_error_for_text_that_isnt_an_item_yet(self):
+		# Asked for while the item is still being typed.
+		self.assertEqual(self.rate(exists=False), {"rate": None})
+		self.assertIsNone(self.ctx)
 
 	def test_price_list_rate_when_no_rule_changes_it(self):
 		self.assertEqual(self.rate({"rate": 0, "price_list_rate": 100}), {"rate": 100})

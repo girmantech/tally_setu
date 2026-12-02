@@ -1,5 +1,5 @@
 import { get_key_label } from "./shortcut_registry";
-import { LineTable, pick_suggestion } from "./voucher_lines";
+import { LineTable, is_unpicked, pick_suggestion } from "./voucher_lines";
 import { BillAllocation } from "./voucher_bills";
 import { KIND_DOCTYPE, VoucherHistory, voucher_links } from "./voucher_history";
 
@@ -475,7 +475,8 @@ export class QuickVoucherDialog {
 	fill_rate(row) {
 		const table = this.tables.items;
 		const values = table.row_values(row);
-		if (!values.item_code) return;
+		// Half-typed text isn't an item yet; the rate comes once one is picked.
+		if (!values.item_code || is_unpicked(row.controls.item_code)) return;
 		if (flt(values.rate) && flt(values.rate) !== row.auto.rate) return;
 
 		const item = values.item_code;

@@ -1,4 +1,6 @@
-"""Day Book: every posted voucher in a date range, one line each, laid out like Tally's.
+"""Tally Day Book: every posted voucher in a date range, one line each, laid out like
+Tally's Day Book. On ERPNext 16.60 and later, ERPNext's own Day Book is opened instead
+(see boot.py); this report is for earlier versions, which have none.
 
     Date | Particulars | Vch Type | Vch No. | Debit | Credit
 

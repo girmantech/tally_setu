@@ -49,7 +49,7 @@ class TestDeskEntry(UnitTestCase):
 
 	def test_sidebar_links_the_day_book(self):
 		sidebar = load("workspace_sidebar", "tally_setu.json")
-		report = load("tally_setu", "report", "day_book", "day_book.json")
+		report = load("tally_setu", "report", "tally_day_book", "tally_day_book.json")
 
 		linked = {i["link_to"] for i in sidebar["items"] if i.get("link_type") == "Report"}
 		self.assertIn(report["name"], linked)
