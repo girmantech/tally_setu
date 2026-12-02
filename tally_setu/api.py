@@ -157,6 +157,11 @@ def get_item_rate(
 
 	if voucher not in ("sales", "purchase"):
 		frappe.throw(_("Voucher must be sales or purchase"))
+	# Asked for while the item is still being typed (a party chosen a moment earlier
+	# looks its lines' rates up again), so a name that isn't an item yet is no error.
+	frappe.has_permission("Item", "read", throw=True)
+	if not frappe.db.exists("Item", item_code):
+		return {"rate": None}
 	frappe.has_permission("Item", "read", doc=item_code, throw=True)
 
 	company = _get_company(company)

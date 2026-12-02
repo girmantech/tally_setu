@@ -14,19 +14,69 @@
 // Each cell is an ordinary Frappe control (Link, Float, Currency), so a Link cell has
 // the usual search dropdown and checks what is typed into it.
 
+// Fields where the arrow keys were used to move through the list since the last typing,
+// and fields typed into since an entry was last picked from their list.
+const browsed = new WeakSet();
+const unpicked = new WeakSet();
+document.addEventListener(
+	"keydown",
+	(e) => {
+		if (e.key === "ArrowDown" || e.key === "ArrowUp") browsed.add(e.target);
+	},
+	true
+);
+document.addEventListener(
+	"input",
+	(e) => {
+		browsed.delete(e.target);
+		unpicked.add(e.target);
+	},
+	true
+);
+document.addEventListener("awesomplete-selectcomplete", (e) => unpicked.delete(e.target), true);
+
+// Text typed into this Link that hasn't been picked from its list (yet).
+export function is_unpicked(control) {
+	const input = control?.$input?.[0];
+	return Boolean(input && input.value && unpicked.has(input));
+}
+
 // Enter on a Link field whose list of suggestions is open: pick the highlighted entry
 // now, rather than leaving it to the list's own Enter handling. Frappe takes a moment to
 // do that, and a fast typist's next keys would land in this field instead of the next.
-// Returns "moved" if the cursor may go on, "stay" for an entry that opens something
-// (Create a new …, Advanced Search), or null if nothing was picked.
+//
+// "Create a new …" and "Advanced Search" are picked only when reached with the arrow
+// keys. Before the search results arrive they are all the list holds, and an Enter
+// pressed a moment too early would otherwise open a new Item or Customer form.
+//
+// Text typed into a Link and not yet picked from its list, with no list to pick from
+// (the search hasn't answered), also keeps the cursor here: leaving would check the half-typed
+// text and say it doesn't exist. The next Enter, once the list is up, picks from it.
+//
+// Returns "moved" if the cursor may go on, "stay" if it should stay in this field, or
+// null if nothing was picked.
 export function pick_suggestion(control, e) {
 	const list = control?.awesomplete;
-	if (!list || !list.opened || list.index < 0) return null;
+	if (!list || !list.opened || list.index < 0) {
+		const input = control?.df?.fieldtype === "Link" && control.$input?.[0];
+		if (input && input.value && unpicked.has(input)) {
+			e.preventDefault();
+			e.stopPropagation();
+			return "stay";
+		}
+		return null;
+	}
 	const entry = list.suggestions?.[list.index];
+	const action = String(entry?.value ?? "").includes("__link_option");
 	e.preventDefault();
 	e.stopPropagation();
+	if (action && !browsed.has(e.target)) return "stay";
 	list.select(undefined, undefined, e);
-	return String(entry?.value ?? "").includes("__link_option") ? "stay" : "moved";
+	// Frappe refuses an entry that doesn't match what is typed: the list still shows the
+	// results for the earlier text while the search for the new one is on its way. The
+	// list then stays open, and so does the cursor, until the right results are up.
+	if (list.opened) return "stay";
+	return action ? "stay" : "moved";
 }
 
 export class LineTable {
