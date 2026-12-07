@@ -1,6 +1,6 @@
 <div align="center">
 
-# Tally Setu
+# Tally Setu: Gateway of Tally and TallyPrime keys inside ERPNext
 
 ### Your Tally speed, now on ERPNext.
 
@@ -68,12 +68,33 @@ layout, on earlier versions.
 
 Needs Frappe v16 and ERPNext v16.
 
+**On Frappe Cloud:** install Tally Setu from the [Frappe Cloud Marketplace](https://cloud.frappe.io/marketplace/apps/tally_setu).
+
+**On your own bench:**
+
 ```bash
 bench get-app https://github.com/girmantech/tally_setu --branch version-16
 bench --site your-site install-app tally_setu
 ```
 
 Then press `Alt+G` to open the Gateway.
+
+## Questions
+
+**Does Tally Setu move my data from Tally?**
+No. It changes how your team enters and reads vouchers in ERPNext, not what is in ERPNext. Bring your Tally masters, opening balances and vouchers across first, with a migration app or service.
+
+**Which versions does it work with?**
+Frappe v16 and ERPNext v16. There is no version for v15 or earlier.
+
+**Is it free?**
+Yes. Tally Setu is open source under the MIT licence, on Frappe Cloud and on your own bench.
+
+**Does it change how ERPNext stores my entries?**
+No. Each voucher is saved as a normal ERPNext Sales Invoice, Purchase Invoice, Payment Entry or Journal Entry, with ERPNext's own validations, permissions and reports.
+
+**Does the rest of ERPNext still work as before?**
+Yes. The Gateway opens on `Alt+G` and the voucher keys work anywhere in the Desk. Admins can change any key for the whole site, and each user can set their own.
 
 ---
 
