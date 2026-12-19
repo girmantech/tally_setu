@@ -65,7 +65,8 @@ class TestWhitelistedMethods(ApiTestCase):
 			api.create_sales_voucher,
 			api.create_purchase_voucher,
 		):
-			self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[method], ["POST"])
+			# Frappe used to keep these as a list and now keeps a tuple.
+			self.assertEqual(list(frappe.allowed_http_methods_for_whitelisted_func[method]), ["POST"])
 
 	def test_numbers_may_arrive_as_text(self):
 		# A form post sends every value as a string; the type hints must still let it in.
@@ -165,12 +166,62 @@ class TestNoMadeUpReferences(ApiTestCase):
 
 		self.assertEqual(self.doc.bill_no, "INV/22")
 
+	def test_purchase_without_a_supplier_invoice_date_has_none(self):
+		# GST reconciliation matches on this date too, so the voucher's own is not used.
+		api.create_purchase_voucher(
+			"Supp", "ITEM-1", 1, 10, reference_no="INV/22", posting_date="2026-10-20", bill_date=""
+		)
+
+		self.assertFalse(getattr(self.doc, "bill_date", None))
+		self.assertEqual(self.doc.due_date, "2026-10-20")
+
 	def test_blank_string_from_the_form_counts_as_no_reference(self):
 		api.create_purchase_voucher("Supp", "ITEM-1", 1, 10, reference_no="")
 		api.create_journal_voucher("Rent - TC", "Cash - TC", 100, reference_no="")
 
 		self.assertFalse(getattr(self.doc, "bill_no", None))
 		self.assertFalse(getattr(self.doc, "cheque_no", None))
+
+
+class TestSupplierInvoiceDate(ApiTestCase):
+	"""The date on the supplier's own invoice, which can be earlier than the voucher's."""
+
+	def test_it_is_kept_apart_from_the_posting_date(self):
+		api.create_purchase_voucher(
+			"Supp",
+			items=[{"item_code": "ITEM-1", "qty": 1, "rate": 10}],
+			reference_no="INV/22",
+			posting_date="2026-10-20",
+			bill_date="2026-10-05",
+		)
+
+		self.assertEqual(self.doc.bill_no, "INV/22")
+		self.assertEqual(self.doc.bill_date, "2026-10-05")
+		self.assertEqual(self.doc.posting_date, "2026-10-20")
+
+	def test_erpnext_works_out_the_due_date_from_it(self):
+		# With 10 days' credit, a 5 October invoice is due on the 15th: ERPNext would
+		# refuse the voucher's own 20 October as a due date past the credit period.
+		api.create_purchase_voucher(
+			"Supp", "ITEM-1", 1, 10, posting_date="2026-10-20", bill_date="2026-10-05"
+		)
+
+		self.assertIsNone(self.doc.due_date)
+		self.assertTrue(self.doc.missing_values_set)
+
+	def test_the_preview_uses_it_too(self):
+		# An item's tax template can start or end on a date, and ERPNext goes by this one.
+		with patch.object(api, "_build_item_voucher", side_effect=frappe.ValidationError) as build:
+			api.preview_item_voucher(
+				"purchase",
+				"Supp",
+				[{"item_code": "ITEM-1", "qty": 1, "rate": 10}],
+				posting_date="2026-10-20",
+				bill_date="2026-10-05",
+			)
+
+		self.assertEqual(build.call_args.kwargs["bill_date"], "2026-10-05")
+		self.assertEqual(build.call_args.kwargs["posting_date"], "2026-10-20")
 
 
 class TestCompanyChoice(UnitTestCase):

@@ -509,7 +509,14 @@ def _item_lines(items, item_code=None, qty=None, rate=None, partial=False):
 
 
 def _build_item_voucher(
-	voucher, party, lines, reference_no=None, remarks=None, posting_date=None, company=None
+	voucher,
+	party,
+	lines,
+	reference_no=None,
+	remarks=None,
+	posting_date=None,
+	company=None,
+	bill_date=None,
 ):
 	"""An unsaved Sales/Purchase Invoice — the ERPNext equivalent of a Tally
 	Sales/Purchase voucher — built the same way for the preview and for saving, so
@@ -543,6 +550,12 @@ def _build_item_voucher(
 	# feed a fake number into GST reconciliation.
 	if reference_no:
 		doc.set(reference_field, reference_no)
+	if bill_date:
+		doc.bill_date = bill_date
+		# ERPNext counts the supplier's credit days from this date, and refuses a due
+		# date past them, which the voucher's own date can be. Left blank, ERPNext
+		# works out the due date itself in set_missing_values().
+		doc.due_date = None
 	doc.remarks = remarks
 	for line in lines:
 		doc.append("items", line)
@@ -555,10 +568,10 @@ def _build_item_voucher(
 	return doc
 
 
-def _create_item_voucher(voucher, party, lines, reference_no, remarks, posting_date, company):
+def _create_item_voucher(voucher, party, lines, reference_no, remarks, posting_date, company, bill_date=None):
 	if not lines:
 		frappe.throw(_("Add at least one item"))
-	doc = _build_item_voucher(voucher, party, lines, reference_no, remarks, posting_date, company)
+	doc = _build_item_voucher(voucher, party, lines, reference_no, remarks, posting_date, company, bill_date)
 	doc.insert()
 	doc.submit()
 
@@ -573,11 +586,13 @@ def preview_item_voucher(
 	items: str | list | None = None,
 	posting_date: str | None = None,
 	company: str | None = None,
+	bill_date: str | None = None,
 ):
 	"""What saving would post, without saving anything: the net total, each tax line
 	(from the template ERPNext would apply, such as GST) and the grand total. Empty
 	until there is a party and an item, or when ERPNext can't work it out yet (the
-	save then says why)."""
+	save then says why). `bill_date` is the supplier's invoice date on a purchase,
+	which ERPNext goes by when an item's tax changes from a certain date."""
 	if voucher not in ITEM_VOUCHERS:
 		frappe.throw(_("Voucher must be sales or purchase"))
 	lines = _item_lines(items, partial=True)
@@ -588,7 +603,9 @@ def preview_item_voucher(
 	muted = frappe.flags.mute_messages
 	frappe.flags.mute_messages = True
 	try:
-		doc = _build_item_voucher(voucher, party, lines, posting_date=posting_date, company=company)
+		doc = _build_item_voucher(
+			voucher, party, lines, posting_date=posting_date, company=company, bill_date=bill_date
+		)
 		doc.calculate_taxes_and_totals()
 	except frappe.ValidationError:
 		return {}
@@ -636,11 +653,15 @@ def create_purchase_voucher(
 	posting_date: str | None = None,
 	company: str | None = None,
 	items: str | list | None = None,
+	bill_date: str | None = None,
 ):
 	"""Create and submit a Purchase Invoice — the ERPNext equivalent of a Tally
-	Purchase voucher (F9). `items` is [{"item_code", "qty", "rate"}, ...]."""
+	Purchase voucher (F9). `items` is [{"item_code", "qty", "rate"}, ...].
+	`reference_no` and `bill_date` are the number and date on the supplier's invoice."""
 	lines = _item_lines(items, item_code, qty, rate)
-	return _create_item_voucher("purchase", supplier, lines, reference_no, remarks, posting_date, company)
+	return _create_item_voucher(
+		"purchase", supplier, lines, reference_no, remarks, posting_date, company, bill_date
+	)
 
 
 # kind -> (doctype, filters that pick that voucher type, field holding the party or

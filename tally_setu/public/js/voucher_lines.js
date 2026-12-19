@@ -210,8 +210,16 @@ export class LineTable {
 		return this.rows.some((row) => this.first_value(row));
 	}
 
+	// Fill in a cell. The cursor may be there already: Enter moves on before the item is
+	// checked with the server, so its qty of 1 (or its rate) arrives in the cell being
+	// typed into. It is then selected, so that typing replaces it, as focus() does for a
+	// cell filled in earlier; left alone, "10" typed after the 1 became 1.00010.
 	set_value(row, fieldname, value) {
-		return row.controls[fieldname].set_value(value);
+		const control = row.controls[fieldname];
+		return control.set_value(value).then(() => {
+			const input = control.$input?.[0];
+			if (input && input === document.activeElement) input.select();
+		});
 	}
 
 	clear() {
