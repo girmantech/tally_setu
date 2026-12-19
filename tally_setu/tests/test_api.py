@@ -65,7 +65,8 @@ class TestWhitelistedMethods(ApiTestCase):
 			api.create_sales_voucher,
 			api.create_purchase_voucher,
 		):
-			self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[method], ["POST"])
+			# Frappe used to keep these as a list and now keeps a tuple.
+			self.assertEqual(list(frappe.allowed_http_methods_for_whitelisted_func[method]), ["POST"])
 
 	def test_numbers_may_arrive_as_text(self):
 		# A form post sends every value as a string; the type hints must still let it in.
