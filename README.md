@@ -57,9 +57,10 @@ it brings that speed to ERPNext, so your team moves over without starting from z
 |:---:|:---:|:---:|:---:|:---:|
 | Next field; on an empty line, end the list | Save | Date | Earlier vouchers | Quit |
 
-Sales and Purchase take many items and preview the taxes before you save. Journal takes many
-Dr and Cr lines and shows the difference. Receipt and Payment settle the party's pending
-bills, oldest first, and keep the rest as an advance.
+Sales and Purchase take many items and preview the taxes before you save. Purchase starts, as
+in Tally, with the supplier's invoice number and date. Journal takes many Dr and Cr lines and
+shows the difference. Receipt and Payment settle the party's pending bills, oldest first, and
+keep the rest as an advance.
 
 `K` opens ERPNext's own Day Book on ERPNext 16.60 and later, and Tally Setu's, in Tally's
 layout, on earlier versions.

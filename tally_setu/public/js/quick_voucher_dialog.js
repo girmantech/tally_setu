@@ -23,7 +23,7 @@ const FLOW = {
 	contra: ["account_from", "account_to", "amount", "reference_no", "remarks"],
 	journal: ["lines", "remarks"],
 	sales: ["customer", "items", "remarks"],
-	purchase: ["supplier", "items", "remarks"],
+	purchase: ["reference_no", "bill_date", "supplier", "items", "remarks"],
 };
 
 // Filled in before anyone types, so they don't count as an entry worth asking about
@@ -175,6 +175,7 @@ export class QuickVoucherDialog {
 			label: __("Date"),
 			default: frappe.datetime.get_today(),
 			description: __("Press F2 to change"),
+			change: on_change("posting_date"),
 		};
 		const amount = {
 			fieldtype: "Currency",
@@ -258,7 +259,21 @@ export class QuickVoucherDialog {
 		// sales / purchase — posts as a plain accounting document (update_stock left
 		// off), so no warehouse is needed.
 		const party = this.kind === "sales" ? "customer" : "supplier";
+		// The number and date on the supplier's own bill come first, as in Tally. Neither
+		// is required, as in ERPNext.
+		const supplier_invoice = [
+			{ fieldtype: "Data", fieldname: "reference_no", label: __("Supplier Invoice No") },
+			{ fieldtype: "Column Break" },
+			{
+				fieldtype: "Date",
+				fieldname: "bill_date",
+				label: __("Supplier Invoice Date"),
+				change: on_change("bill_date"),
+			},
+			{ fieldtype: "Section Break", hide_border: 1 },
+		];
 		return [
+			...(this.kind === "purchase" ? supplier_invoice : []),
 			{
 				fieldtype: "Link",
 				fieldname: party,
@@ -311,6 +326,11 @@ export class QuickVoucherDialog {
 				on_change: (row, fieldname) => this.item_changed(row, fieldname),
 				on_leave: after("items"),
 			});
+		}
+
+		if (this.kind === "purchase") {
+			// As the number is typed, so the date is there by the time Enter reaches it.
+			this.dialog.get_field("reference_no").$input.on("input", () => this.fill_bill_date());
 		}
 
 		if (this.kind === "journal") {
@@ -371,6 +391,9 @@ export class QuickVoucherDialog {
 		if (BALANCE_OF[fieldname]) this.show_balance(fieldname);
 		if (fieldname === "party") this.load_bills();
 		if (fieldname === "amount") this.bills?.set_amount(this.dialog.get_value("amount"));
+		if (fieldname === "posting_date" && this.kind === "purchase") this.fill_bill_date();
+		// An item's tax can depend on the date of the supplier's invoice.
+		if (fieldname === "bill_date") this.schedule_preview();
 		if (fieldname === "customer" || fieldname === "supplier") {
 			// A party can have its own prices: rates we filled in are looked up again.
 			this.tables.items?.rows.forEach((row) => this.fill_rate(row));
@@ -457,6 +480,19 @@ export class QuickVoucherDialog {
 		field.refresh();
 	}
 
+	// The supplier's invoice date starts as the voucher's date once there is an invoice
+	// number, as Tally fills it in, and follows both until another date is typed.
+	fill_bill_date() {
+		const current = this.dialog.get_value("bill_date") || "";
+		if (current && current !== this.filled_bill_date) return;
+
+		const number = this.dialog.get_field("reference_no").$input.val().trim();
+		this.filled_bill_date = number ? this.dialog.get_value("posting_date") : "";
+		if (current !== this.filled_bill_date) {
+			this.dialog.set_value("bill_date", this.filled_bill_date);
+		}
+	}
+
 	// ---- Items (Sales, Purchase) -------------------------------------------------
 
 	item_changed(row, fieldname) {
@@ -530,6 +566,7 @@ export class QuickVoucherDialog {
 				items: lines,
 				posting_date: this.dialog.get_value("posting_date"),
 				company: this.company,
+				bill_date: this.kind === "purchase" ? this.dialog.get_value("bill_date") : null,
 			})
 			.then((result) => {
 				if (request === this.preview_request) this.render_item_totals(result);
@@ -985,17 +1022,15 @@ export class QuickVoucherDialog {
 			table.focus(unpriced, "rate");
 			return null;
 		}
+		if (this.kind === "sales") {
+			return {
+				method: "tally_setu.api.create_sales_voucher",
+				args: { customer: values.customer, items, ...common },
+			};
+		}
 		return {
-			method:
-				this.kind === "sales"
-					? "tally_setu.api.create_sales_voucher"
-					: "tally_setu.api.create_purchase_voucher",
-			args: {
-				[this.kind === "sales" ? "customer" : "supplier"]:
-					values.customer || values.supplier,
-				items,
-				...common,
-			},
+			method: "tally_setu.api.create_purchase_voucher",
+			args: { supplier: values.supplier, items, bill_date: values.bill_date, ...common },
 		};
 	}
 
